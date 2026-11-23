@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Builds
+dist/
+dist-ssr/
+backend/public/
+
+# Logs / OS / IDE
+*.log
+.DS_Store
+.vscode/
+.idea/
+*.local
+
+# iisnode
+iisnode/
