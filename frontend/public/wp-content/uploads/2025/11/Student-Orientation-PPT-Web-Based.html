@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MITP 2025 Student Orientation - Enhanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            color: #fff;
+        }
+
+        .slide h2 {
+            font-size: 2.8em;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            color: #f0f8ff;
+        }
+
+        .slide h3 {
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.4em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .slide ul {
+            text-align: left;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .slide li {
+            margin-bottom: 12px;
+            padding-left: 10px;
+        }
+
+        .highlight-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 5px solid #ffd700;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .contact-info {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 1.1em;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1.1em;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 1.2em;
+        }
+
+        .agenda-slide {
+            text-align: left;
+        }
+
+        .agenda-slide ul {
+            columns: 2;
+            column-gap: 40px;
+            list-style: none;
+        }
+
+        .agenda-slide li {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #ffd700;
+            break-inside: avoid;
+        }
+
+        .fee-table {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .fee-table table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+        }
+
+        .fee-table th, .fee-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .fee-table th {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .emergency-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .emergency-box {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff6b6b;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .enhanced-feature {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #1e3c72;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .policy-reference {
+            background: rgba(0, 255, 0, 0.1);
+            border-left: 4px solid #00ff00;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .slide h1 { font-size: 2.5em; }
+            .slide h2 { font-size: 2em; }
+            .slide p, .slide li { font-size: 1.2em; }
+            .agenda-slide ul { columns: 1; }
+            .emergency-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="logo">MITP</div>
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">52</span>
+        </div>
+
+        <!-- Slide 1: Title Slide -->
+        <div class="slide active">
+            <div class="slide-content">
+                <h1>MENZIES INSTITUTE OF TECHNOLOGY</h1>
+                <h2>2025 Student Orientation</h2>
+                <div class="highlight-box">
+                    <p style="text-align: center; font-size: 1.6em;">Welcome to Your Educational Journey</p>
+                    <p style="text-align: center;">Guidance for academic success and regulatory compliance</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Agenda -->
+        <div class="slide">
+            <div class="slide-content agenda-slide">
+                <h2>Orientation Agenda</h2>
+                <ul>
+                    <li>1. Institute Overview & Facilities</li>
+                    <li>2. Student Services & Support Systems</li>
+                    <li>3. Information for International Students</li>
+                    <li>4. Emergency Evacuation Procedures</li>
+                    <li>5. Important Rules & Code of Conduct</li>
+                    <li>6. Fee Payments & Financial Obligations</li>
+                    <li>7. Course Information & Progression</li>
+                    <li>8. Pre-Course Preparation Requirements</li>
+                    <li>9. Maintaining Your Enrollment</li>
+                    <li>10. Course Completion & Certification</li>
+                    <li>11. Canvas LMS Demonstration</li>
+                    <li>12. Cultural Safety & Inclusion</li>
+                </ul>
+                <div class="policy-reference">
+                    📋 Reference: MITP40 Student Orientation Policy and Procedure V13
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Institute Overview -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>01. INSTITUTE OVERVIEW</h2>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>Main Campus</h3>
+                        <p><strong>Courses:</strong> Dental, Nursing, Automotive Theory</p>
+                        <p><strong>Address:</strong> Level 4, 355 Spencer Street, Melbourne VIC 3003</p>
+                        <p><strong>Office Hours:</strong> Mon-Fri 9:00 AM to 4:30 PM</p>
+                        <p><em>Campus open during all scheduled class times</em></p>
+                        <p><strong>Phone:</strong> 1300 244 002</p>
+                    </div>
+                    <div class="contact-info">
+                        <h3>Workshop Campus</h3>
+                        <p><strong>Course:</strong> Automotive Practical Classes</p>
+                        <p><strong>Address:</strong> 234-244 Macaulay Road, North Melbourne VIC 3051</p>
+                        <p><strong>Office Hours:</strong> Mon-Sun 8:00 AM to 5:00 PM</p>
+                        <p><em>Campus open during all scheduled class times</em></p>
+                        <p><strong>Phone:</strong> (03) 7001 7183</p>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    <p><strong>Website:</strong> http://www.menzies.vic.edu.au</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Facilities -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Our Facilities & Technology</h2>
+                <ul>
+                    <li>🖥️ <strong>Computer & Printing Facilities</strong> - Available at Main Campus (PC Password: STUDENT)</li>
+                    <li>📶 <strong>Wireless Internet Access</strong> - Available at all campuses (Wifi: MENZIES X6, Password: menziesadmin)</li>
+                    <li>☕ <strong>Dining & Shopping</strong> - Plenty of cafes and shops nearby</li>
+                    <li>👥 <strong>Student Common Areas</strong> - For studying, relaxing, lunch, and socializing</li>
+                    <li>♿ <strong>Accessibility Features</strong> - Accommodations available upon request</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 5: Student Services -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>02. STUDENT SERVICES</h2>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>📧 Email Services</h3>
+                        <p><strong>Admissions:</strong> admission@menzies.vic.edu.au<br>
+                        <em>(Offer letters, COE, new course enrollments)</em></p>
+                        <p><strong>Academic:</strong> academics@menzies.vic.edu.au<br>
+                        <em>(Attendance, Course Progress, Redos, Leave applications, Certificates)</em></p>
+                        <p><strong>General Info:</strong> info@menzies.vic.edu.au<br>
+                        <em>(Complaints, Feedback, Appeals, Fees/Finance matters)</em></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Enhanced Support Services -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 style="font-size: 2.2em; margin-bottom: 15px;">Enhanced Support Services</h2>
+                <div class="contact-grid">
+                    <div class="contact-info" style="padding: 12px;">
+                        <h3 style="font-size: 1.5em; margin-bottom: 10px;">🎯 Internal Support</h3>
+                        <ul style="font-size: 1.1em; line-height: 1.3; margin-bottom: 8px;">
+                            <li>English and Numeracy language support & LLN Support</li>
+                            <li>Personal, Welfare, and Counseling Services</li>
+                            <li>Academic, Career, and Employment advice</li>
+                            <li>Student Learning Assistance</li>
+                            <li>Student accommodation assistance (International students)</li>
+                        </ul>
+                    </div>
+                    <div class="contact-info" style="padding: 12px;">
+                        <h3 style="font-size: 1.5em; margin-bottom: 10px;">🌏 Cultural Support</h3>
+                        <ul style="font-size: 1.1em; line-height: 1.3; margin-bottom: 8px;">
+                            <li>Cultural mentoring for First Nations students</li>
+                            <li>Welcome to Country acknowledgment</li>
+                            <li>Cultural connection services</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="contact-info" style="padding: 12px; margin-top: 10px;">
+                    <h3 style="font-size: 1.5em; margin-bottom: 8px;">🌐 External Support</h3>
+                    <p style="font-size: 1.1em; line-height: 1.3; margin-bottom: 5px;">Study Melbourne Student Centre, Healing Minds Psychology, Reading and Writing Hotline, Legal Aid Victoria, Disability Rights Victoria, Lifeline, Fair Work Australia</p>
+                    <p style="font-size: 1.0em;"><strong>International Student Engagement:</strong> <a href="https://www.isengagement.org/" style="color: #ffd700;">https://www.isengagement.org/</a></p>
+                </div>
+                <div class="policy-reference" style="font-size: 1.0em; margin-top: 10px; padding: 8px;">
+                    📋 Reference: MITP53 Cultural Safety Implementation Guide V1
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Staff Members -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Your Support Team</h2>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>🎓 Academic Staff</h3>
+                        <p><strong>First Contact:</strong> Your Trainer/Educator</p>
+                        <p><strong>Advanced Queries:</strong> Your Course Coordinator</p>
+                        <ul>
+                            <li><strong>Andinet:</strong> Automotive</li>
+                            <li><strong>Asad:</strong> Nursing, Community Support, Ageing Support</li>
+                            <li><strong>Jane:</strong> Dental</li>
+                        </ul>
+                    </div>
+                    <div class="contact-info">
+                        <h3>🛟 Student Support Staff</h3>
+                        <ul>
+                            <li><strong>Chiranga:</strong> Dental, Nursing, Community Support, Ageing Support students</li>
+                            <li><strong>Meeth:</strong> Automotive students</li>
+                            <li><strong>Jake, Neha, Manishka:</strong> Work Placement Coordinator & Officers (Nursing, Community Support, Ageing Support)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: International Students -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>03. INFORMATION FOR INTERNATIONAL STUDENTS</h2>
+                <div class="highlight-box">
+                    <h3>📋 Working & Studying Rights</h3>
+                    <ul>
+                        <li><strong>Tax File Number (TFN):</strong> Required to work in Australia</li>
+                        <li><strong>Work Restrictions:</strong> Up to 48 hours per fortnight during course sessions</li>
+                        <li><strong>Holiday Periods:</strong> Work limits do not apply during official recognized vacation periods</li>
+                        <li><strong>Fortnight Definition:</strong> Any 14-day period starting on Monday and ending on the second following Sunday</li>
+                    </ul>
+                </div>
+                <div class="contact-info">
+                    <h3>🔗 Important Resources</h3>
+                    <p><strong>Tax Information:</strong> www.ato.gov.au</p>
+                    <p><strong>Work Rights:</strong> www.fairwork.gov.au</p>
+                    <p><strong>Visa Conditions:</strong> https://www.homeaffairs.gov.au/trav/stud/more/work-conditions-for-student-visa-holders</p>
+                </div>
+                <div class="policy-reference">
+                    📋 Reference: National Code of Practice for Providers of Education and Training to Overseas Students 2018
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Emergency Procedures -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 style="font-size: 2.2em; margin-bottom: 15px;">04. EMERGENCY EVACUATION PROCEDURES</h2>
+                <div class="contact-grid">
+                    <div class="contact-info" style="padding: 12px;">
+                        <h3 style="font-size: 1.5em; margin-bottom: 8px;">🚨 Emergency Contacts</h3>
+                        <p style="font-size: 1.1em; margin-bottom: 5px;"><strong>Emergency Hotline:</strong> 000</p>
+                        <p style="font-size: 1.0em; margin-bottom: 5px;"><em>Life threatening situations</em></p>
+                        <p style="font-size: 1.1em; margin-bottom: 5px;"><strong>Non-urgent:</strong> Melbourne West Police Station: 03 8690 4444</p>
+                        <p style="font-size: 1.1em;"><strong>Crisis Support:</strong> Lifeline: 131 114</p>
+                    </div>
+                    <div class="contact-info" style="padding: 12px;">
+                        <h3 style="font-size: 1.5em; margin-bottom: 8px;">🏥 Medical Services</h3>
+                        <p style="font-size: 1.1em; margin-bottom: 5px;"><strong>Non-urgent medical:</strong></p>
+                        <p style="font-size: 1.1em; margin-bottom: 3px;">QV Medical Centre</p>
+                        <p style="font-size: 1.1em; margin-bottom: 3px;">Level 3, 292 Swanston Street, VIC 3000</p>
+                        <p style="font-size: 1.0em;"><em>(Please verify current details for 2025)</em></p>
+                    </div>
+                </div>
+                <div class="contact-info" style="padding: 12px; margin-top: 10px;">
+                    <h3 style="font-size: 1.5em; margin-bottom: 8px;">🔥 Evacuation Procedure</h3>
+                    <ul style="font-size: 1.0em; line-height: 1.3;">
+                        <li><strong>Alert Sounds:</strong> Beep, Beep, Beep (Be ready) | Whoop, Whoop, Whoop (Evacuate now)</li>
+                        <li>STOP what you're doing - follow evacuation procedure</li>
+                        <li>Do NOT panic or collect personal items</li>
+                        <li>Exit building in orderly manner</li>
+                        <li>Follow Exit Signs to Fire Stairs - DO NOT USE LIFTS</li>
+                        <li>Assemble at designated location for roll call</li>
+                        <li>Wait for further instructions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Important Rules -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>05. IMPORTANT RULES & CODE OF CONDUCT</h2>
+                <div class="highlight-box">
+                    <h3>📋 Basic Rules</h3>
+                    <ul>
+                        <li>🚭 <strong>Classroom Etiquette:</strong> No smoking, follow student code of conduct</li>
+                        <li>⏰ <strong>Punctuality:</strong> Be on time for classes</li>
+                        <li>🧹 <strong>Cleanliness:</strong> Keep campus and surroundings clean</li>
+                        <li>📚 <strong>Policy Awareness:</strong> Familiarize yourself with important policies and procedures</li>
+                    </ul>
+                </div>
+                <div class="policy-reference">
+                    📋 Key Policies: Vocational Attendance and Course Progress Recording, Monitoring and Reporting; Deferral, Suspension and Cancellation; Refund; Critical Incident; Student Support Services; Student Welfare; Redo Fees
+                </div>
+                <div class="enhanced-feature">
+                    📖 All policies available on Menzies Website for detailed reference
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Fee Payments Overview -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>06. FEE PAYMENTS</h2>
+                <div class="highlight-box">
+                    <h3>💳 Payment Requirements</h3>
+                    <ul>
+                        <li>Pay tuition fees according to payment schedule</li>
+                        <li>Outstanding fees may affect access to results and official documents</li>
+                        <li>Extension requests must be made PRIOR to due date with supporting evidence</li>
+                        <li>Late payment penalties apply</li>
+                    </ul>
+                </div>
+                <div class="emergency-box">
+                    <h3>⚠️ Late Payment Process</h3>
+                    <p><strong>Step 1:</strong> Payment reminder emails before due date</p>
+                    <p><strong>Step 2:</strong> $200 penalty per week overdue</p>
+                    <p><strong>Step 3:</strong> Intention to cancel enrolment (20 working days appeal period)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Fee Schedule -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Fee Schedule 2025</h2>
+                <div class="fee-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Fee</th>
+                                <th>Service</th>
+                                <th>Fee</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Enrollment Fee</td>
+                                <td>$250</td>
+                                <td>LLN Repeat Test</td>
+                                <td>$40</td>
+                            </tr>
+                            <tr>
+                                <td>Re-issue COE</td>
+                                <td>$50</td>
+                                <td>Replacement Overalls (Auto)</td>
+                                <td>$75</td>
+                            </tr>
+                            <tr>
+                                <td>Re-issue Certificate</td>
+                                <td>$50</td>
+                                <td>Replacement Uniform (Nursing)</td>
+                                <td>$60</td>
+                            </tr>
+                            <tr>
+                                <td>Late Payment Penalty (per week)</td>
+                                <td>$200</td>
+                                <td>RPL (per Unit)</td>
+                                <td>$1500</td>
+                            </tr>
+                            <tr>
+                                <td>Student ID Replacement</td>
+                                <td>$10</td>
+                                <td>Credit Transfer</td>
+                                <td>NIL</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="policy-reference">
+                    📋 Complete fee schedule: https://menzies.vic.edu.au/students/fees/
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Course Information -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>07. COURSE INFORMATION</h2>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>📝 Leave Applications</h3>
+                        <p><strong>Short Leave:</strong> Less than 2 weeks (Leave of Absence)</p>
+                        <p><strong>Extended Leave:</strong> More than 2 weeks (Suspension Request)</p>
+                        <p><strong>Email:</strong> academics@menzies.vic.edu.au</p>
+                        <p><strong>Form Code:</strong> MFS-XX (available on website)</p>
+                    </div>
+                    <div class="contact-info">
+                        <h3>🔄 Withdrawal/Release Requests</h3>
+                        <p><strong>Email:</strong> academics@menzies.vic.edu.au</p>
+                        <p><strong>Important:</strong> Student visa may be impacted</p>
+                        <p><strong>Note:</strong> Outstanding fees will prevent approval</p>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    <h3>📋 Document Requests</h3>
+                    <p>For enrollment letters, visa extension letters, interim academic transcripts, etc.</p>
+                    <p><strong>Email:</strong> academics@menzies.vic.edu.au</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Complaints Process -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Complaints Process</h2>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>💬 How to Make a Complaint</h3>
+                        <p><strong>Informal:</strong> Talk with your trainer and staff</p>
+                        <p><strong>Formal:</strong> Complete complaint form at office</p>
+                        <p><strong>Email:</strong> info@menzies.vic.edu.au</p>
+                        <p><strong>Form Code:</strong> MFA-XX (Complaint Form)</p>
+                    </div>
+                    <div class="contact-info">
+                        <h3>📋 Student Feedback Options</h3>
+                        <ul>
+                            <li><strong>Informal:</strong> Direct conversation with staff</li>
+                            <li><strong>Formal:</strong> Written complaint form</li>
+                            <li><strong>Digital:</strong> QR code feedback system</li>
+                            <li><strong>Anonymous:</strong> Suggestion boxes</li>
+                            <li><strong>Surveys:</strong> Regular feedback collection</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="policy-reference">
+                    📋 Reference: Student Handbook - Complaints and Appeals Policy
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Complaints Flowchart -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Complaints Process Flowchart</h2>
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                        <div style="background: #4CAF50; padding: 15px; border-radius: 8px; width: 250px; text-align: center;">
+                            <strong>Student Has Concern</strong>
+                        </div>
+                        <div style="border: 2px solid #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">↓</div>
+                        <div style="background: #2196F3; padding: 15px; border-radius: 8px; width: 250px; text-align: center;">
+                            <strong>Informal Discussion</strong><br>
+                            <em>Talk with trainer/staff</em>
+                        </div>
+                        <div style="border: 2px solid #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">↓</div>
+                        <div style="background: #FF9800; padding: 15px; border-radius: 8px; width: 250px; text-align: center;">
+                            <strong>Formal Complaint</strong><br>
+                            <em>Submit MFA-XX Form</em>
+                        </div>
+                        <div style="border: 2px solid #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">↓</div>
+                        <div style="background: #9C27B0; padding: 15px; border-radius: 8px; width: 250px; text-align: center;">
+                            <strong>Investigation & Response</strong><br>
+                            <em>Within specified timeframes</em>
+                        </div>
+                        <div style="border: 2px solid #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">↓</div>
+                        <div style="background: #4CAF50; padding: 15px; border-radius: 8px; width: 250px; text-align: center;">
+                            <strong>Resolution</strong><br>
+                            <em>If unsatisfied → Appeals Process</em>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Appeals Process -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Appeals Process</h2>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>⚖️ When to Appeal</h3>
+                        <ul>
+                            <li>Attendance warnings or cancellation decisions</li>
+                            <li>Assessment or grading disputes</li>
+                            <li>Unsatisfactory complaint resolution</li>
+                            <li>Disciplinary actions</li>
+                        </ul>
+                    </div>
+                    <div class="contact-info">
+                        <h3>📋 Appeal Process</h3>
+                        <p><strong>Location:</strong> Main Office or website</p>
+                        <p><strong>Form Code:</strong> MFT-XX (Appeal Form)</p>
+                        <p><strong>Timeline:</strong> 20 working days</p>
+                        <p><strong>Review:</strong> Independent assessment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Appeals Flowchart -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Appeals Process Flowchart</h2>
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                        <div style="background: #f44336; padding: 15px; border-radius: 8px; width: 300px; text-align: center;">
+                            <strong>Decision Made Against Student</strong>
+                        </div>
+                        <div style="border: 2px solid #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">↓</div>
+                        <div style="background: #FF9800; padding: 15px; border-radius: 8px; width: 300px; text-align: center;">
+                            <strong>Submit Appeal Form (MFT-XX)</strong><br>
+                            <em>Within 20 working days</em>
+                        </div>
+                        <div style="border: 2px solid #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">↓</div>
+                        <div style="background: #2196F3; padding: 15px; border-radius: 8px; width: 300px; text-align: center;">
+                            <strong>Independent Review Panel</strong><br>
+                            <em>Assessment of appeal merit</em>
+                        </div>
+                        <div style="border: 2px solid #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">↓</div>
+                        <div style="background: #4CAF50; padding: 15px; border-radius: 8px; width: 300px; text-align: center;">
+                            <strong>Appeal Decision</strong><br>
+                            <em>Upheld or Dismissed</em>
+                        </div>
+                        <div style="border: 2px solid #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">↓</div>
+                        <div style="background: #9C27B0; padding: 15px; border-radius: 8px; width: 300px; text-align: center;">
+                            <strong>External Review Available</strong><br>
+                            <em>If internal process exhausted</em>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Pre-Course Preparation -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>08. BE READY BEFORE COURSE STARTS</h2>
+                <div class="highlight-box">
+                    <h3>✅ Essential Requirements</h3>
+                    <ul>
+                        <li>🆔 <strong>Unique Student Identifier (USI):</strong> Create at www.usi.gov.au/create-your-USI</li>
+                        <li>📱 <strong>Student ID Card:</strong> Email academics@menzies.vic.edu.au with your photo</li>
+                        <li>👕 <strong>Uniform & Safety Gear:</strong> Keep in good condition, wear during all practical sessions</li>
+                        <li>🛠️ <strong>Tools/Equipment:</strong> Course-specific requirements as advised</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Maintaining Enrollment -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>09. MAINTAIN YOUR ENROLLMENT</h2>
+                <div class="emergency-info">
+                    <div class="emergency-box">
+                        <h3>📊 3 Critical Categories</h3>
+                        <p><strong>1. Attendance:</strong> Minimum 80%</p>
+                        <p><em>Sign in/out required - no signature = no attendance</em></p>
+                        <p><strong>2. Course Progress:</strong> Pass minimum 50% of units per term</p>
+                        <p><strong>3. Fee Payment:</strong> Maintain current payments</p>
+                    </div>
+                    <div class="emergency-box">
+                        <h3>⚠️ Warning Process</h3>
+                        <p><strong>First Warning:</strong> Meeting with student services</p>
+                        <p><strong>Final Notice:</strong> Intention to cancel</p>
+                        <p><strong>Result:</strong> Enrollment cancellation + reporting to authorities</p>
+                    </div>
+                </div>
+                <div class="policy-reference">
+                    📋 Reference: MITP01 Vocational Student Attendance Policy and MITP02 Vocational Student Course Progress Policy
+                </div>
+                <div class="highlight-box">
+                    <h3>⚠️ Important Note</h3>
+                    <p>The above are bare-minimum requirements to maintain your enrolment. However, if you are only passing 50% of your course, then you will require additional fees, enrolment extension to complete your course.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Special Circumstances -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Special Circumstances & Support</h2>
+                <div class="highlight-box">
+                    <h3>🏥 Missing Classes</h3>
+                    <ul>
+                        <li>Complete Leave of Absence form within 2 weeks</li>
+                        <li>Provide Medical Certificate or supporting documents</li>
+                        <li>Submit to Main Office (NOT to trainer)</li>
+                        <li>Two weeks notice required for other leave types</li>
+                        <li>Outstanding fees prevent leave approval</li>
+                    </ul>
+                </div>
+                <div class="contact-info">
+                    <h3>💰 Financial Considerations</h3>
+                    <p>Re-arrangement fees apply for missed Special Classes</p>
+                    <p>Redo and Reassessment fees - see <a href="https://menzies.vic.edu.au/students/fees/" style="color: #ffd700;">https://menzies.vic.edu.au/students/fees/</a></p>
+                </div>
+                <div class="policy-reference">
+                    📋 Forms available: https://menzies.vic.edu.au/students/policies-and-forms/
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Assessment & Competency -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Assessment & Competency Requirements</h2>
+                <div class="highlight-box">
+                    <h3>🎯 Achieving Competency</h3>
+                    <ul>
+                        <li><strong>Unit Competency:</strong> Must be Satisfactory in ALL Assessment Tasks</li>
+                        <li><strong>Assessment Score:</strong> Must attain 100% (competency-based training)</li>
+                        <li><strong>Multiple Tasks:</strong> If 3 assessments in unit = pass all 3</li>
+                        <li><strong>Additional Attempts:</strong> May be provided at trainer discretion</li>
+                    </ul>
+                </div>
+                <div class="contact-info">
+                    <h3>📱 Progress Tracking</h3>
+                    <p>View Unit Results through Canvas LMS</p>
+                    <p>Real-time progress monitoring available</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19: Due Dates & Extensions -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Assessment Due Dates & Extensions</h2>
+                <div class="emergency-info">
+                    <div class="emergency-box">
+                        <h3>📅 Due Date Awareness</h3>
+                        <p><strong>Recommendation:</strong> Complete assessments 3 days before due date</p>
+                        <p><strong>Reason:</strong> Prevents technical issues (internet, login problems)</p>
+                        <p><strong>Support:</strong> Trainers available during support classes</p>
+                    </div>
+                    <div class="emergency-box">
+                        <h3>⏰ Extension Requests</h3>
+                        <p><strong>Requirement:</strong> Compelling and compassionate circumstances</p>
+                        <p><strong>Timeline:</strong> Before due date or max 3 days before</p>
+                        <p><strong>Form:</strong> Extension Request Form (available on website)</p>
+                    </div>
+                </div>
+                <div class="policy-reference">
+                    📋 Extension Form: https://menzies.vic.edu.au/students/policies-and-forms/ → email to info@menzies.vic.edu.au
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: Poor Performance Support -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Support for Academic Challenges</h2>
+                <div class="highlight-box">
+                    <h3>🔄 Re-assessment vs Redo</h3>
+                    <ul>
+                        <li><strong>Re-assessment:</strong> Re-sitting specific assessment task (practical/theory/online)</li>
+                        <li><strong>Redo:</strong> Repeating entire unit duration due to attendance or progress issues</li>
+                    </ul>
+                </div>
+                <div class="emergency-info">
+                    <div class="emergency-box">
+                        <h3>📢 Poor Progress Process</h3>
+                        <p><strong>Step 1:</strong> Intervention Meeting - strategy session for support</p>
+                        <p><strong>Step 2:</strong> Notice of Intention to Cancel - after 2 consecutive poor periods</p>
+                        <p><strong>Step 3:</strong> Enrollment cancellation after 20 working days (unless appeal)</p>
+                    </div>
+                    <div class="emergency-box">
+                        <h3>📞 Getting Help</h3>
+                        <p><strong>Contact:</strong> Front office (1300 244 002)</p>
+                        <p><strong>Email:</strong> info@menzies.vic.edu.au</p>
+                        <p><strong>Advice:</strong> Read warning letters carefully</p>
+                    </div>
+                </div>
+                <div class="policy-reference">
+                    📋 Reference: MITP02 Vocational Student Course Progress Policy
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: Academic Integrity -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Academic Integrity & Plagiarism</h2>
+                <div class="highlight-box">
+                    <h3>❌ What is Plagiarism?</h3>
+                    <p>Presenting another person's work as your own, failing to acknowledge sources</p>
+                    <ul>
+                        <li>Paraphrasing without references</li>
+                        <li>Copying other students' work</li>
+                        <li>Using phrases/passages without quotation marks or references</li>
+                    </ul>
+                </div>
+                <div class="emergency-info">
+                    <div class="emergency-box">
+                        <h3>⚠️ Disciplinary Process</h3>
+                        <p><strong>1st Warning:</strong> Formal record of breach</p>
+                        <p><strong>Final Warning:</strong> May result in suspension/cancellation</p>
+                        <p><strong>Immediate Action:</strong> Serious breaches = immediate suspension/cancellation</p>
+                    </div>
+                    <div class="emergency-box">
+                        <h3>🛡️ Avoiding Issues</h3>
+                        <p>Always cite your sources</p>
+                        <p>Use quotation marks for direct quotes</p>
+                        <p>Complete your own original work</p>
+                        <p>Ask trainers if unsure</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: Code of Conduct -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Student Code of Conduct</h2>
+                <div class="fee-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Improper Behavior</th>
+                                <th>Serious Misconduct</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Consuming alcohol on premises</td>
+                                <td>Carrying weapons or dangerous articles</td>
+                            </tr>
+                            <tr>
+                                <td>Persistent disruptive behavior</td>
+                                <td>Physical assault or threatening behavior</td>
+                            </tr>
+                            <tr>
+                                <td>Verbally abusive behavior</td>
+                                <td>Criminal behavior (reported to authorities)</td>
+                            </tr>
+                            <tr>
+                                <td>Smoking or illegal substances</td>
+                                <td>Theft from staff or students</td>
+                            </tr>
+                            <tr>
+                                <td>Misuse of Institute property</td>
+                                <td>Arson or malicious damage</td>
+                            </tr>
+                            <tr>
+                                <td>Discriminatory behavior</td>
+                                <td>Harassment (verbal, sexual, or otherwise)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="emergency-box">
+                    <h3>⚡ Serious misconduct can result in immediate suspension pending investigation and may lead to expulsion</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Course Completion -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>10. COMPLETION OF THE COURSE</h2>
+                <div class="highlight-box">
+                    <h3>🎓 Certification Process</h3>
+                    <ul>
+                        <li><strong>Processing Time:</strong> Maximum 4 weeks after last class/assessment</li>
+                        <li><strong>Notification:</strong> Email notification when certificate is ready</li>
+                        <li><strong>Collection:</strong> In-person at Menzies office (preferred) or mail (additional charge)</li>
+                    </ul>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>📜 Documents Provided</h3>
+                        <ul>
+                            <li>🏆 <strong>Certificate (Testamur)</strong></li>
+                            <li>📊 <strong>Academic Transcript</strong></li>
+                            <li>📋 <strong>Completion Letter</strong></li>
+                        </ul>
+                    </div>
+                    <div class="contact-info">
+                        <h3>🔄 Course Progression</h3>
+                        <p>For package enrollment courses:</p>
+                        <ul>
+                            <li>Email notification for progression</li>
+                            <li>Next course timetable details included</li>
+                            <li>Automatic enrollment process</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: Canvas LMS -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>11. CANVAS LEARNING MANAGEMENT SYSTEM</h2>
+                <div class="highlight-box">
+                    <h3>🖥️ Canvas Overview</h3>
+                    <ul>
+                        <li><strong>Primary Platform:</strong> Main student Learning Management System</li>
+                        <li><strong>Access:</strong> Email invitation sent prior to first class</li>
+                        <li><strong>Features:</strong> Course materials, assessments, grades, communications</li>
+                        <li><strong>Mobile App:</strong> Available for iOS and Android</li>
+                    </ul>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>📱 Timetable Information</h3>
+                        <ul>
+                            <li>Receive allocated timetable after orientation</li>
+                            <li>Note class days, times, and support classes</li>
+                            <li>Understand unit start/end dates</li>
+                            <li>Check address and classroom details</li>
+                        </ul>
+                    </div>
+                    <div class="contact-info">
+                        <h3>🔧 Technical Support</h3>
+                        <p>Canvas training provided during orientation</p>
+                        <p>Ongoing technical support available</p>
+                        <p>Digital literacy assessment included</p>
+                    </div>
+                </div>
+                <div class="enhanced-feature">
+                    🌟 2025 Enhancement: Improved mobile accessibility and offline content access
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 25: Cultural Safety & Inclusion -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>12. CULTURAL SAFETY & INCLUSION</h2>
+                <div class="highlight-box">
+                    <h3>🌏 Our Commitment</h3>
+                    <p>Creating an environment safe for all students where there is no assault, challenge or denial of cultural identity and experience</p>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>🤝 First Nations Support</h3>
+                        <ul>
+                            <li>Welcome to Country ceremonies</li>
+                            <li>Cultural mentoring programs</li>
+                            <li>Elder consultations available</li>
+                            <li>Flexible scheduling for cultural obligations</li>
+                            <li>Sorry business leave provisions</li>
+                        </ul>
+                    </div>
+                    <div class="contact-info">
+                        <h3>🌍 Inclusive Practices</h3>
+                        <ul>
+                            <li>Multiple language support</li>
+                            <li>Religious accommodation</li>
+                            <li>Cultural celebration recognition</li>
+                            <li>Bias-free learning environments</li>
+                            <li>Culturally responsive teaching</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="policy-reference">
+                    📋 Reference: MITP53 Cultural Safety Implementation Guide V1
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 26: Accessibility & Reasonable Adjustments -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Accessibility & Reasonable Adjustments</h2>
+                <div class="highlight-box">
+                    <h3>♿ Our Accessibility Commitment</h3>
+                    <p>Modifications to learning environment, training delivery, or assessment methods to ensure equal access</p>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>🛠️ Available Adjustments</h3>
+                        <ul>
+                            <li>Extended time for assessments</li>
+                            <li>Alternative assessment formats</li>
+                            <li>Assistive technology support</li>
+                            <li>Physical access accommodations</li>
+                            <li>Learning support materials</li>
+                        </ul>
+                    </div>
+                    <div class="contact-info">
+                        <h3>📞 Getting Support</h3>
+                        <p><strong>Contact:</strong> Student Services</p>
+                        <p><strong>Process:</strong> Confidential assessment</p>
+                        <p><strong>Documentation:</strong> May be required</p>
+                        <p><strong>Review:</strong> Regular adjustment reviews</p>
+                    </div>
+                </div>
+                <div class="policy-reference">
+                    📋 Consistent with Disability Standards for Education 2005
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 27: Quality Assurance -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Quality Assurance & Continuous Improvement</h2>
+                <div class="emergency-info">
+                    <div class="emergency-box">
+                        <h3>📊 Quality Monitoring</h3>
+                        <p><strong>Student Surveys:</strong> Every 6 months</p>
+                        <p><strong>Feedback Collection:</strong> Ongoing</p>
+                        <p><strong>Performance Reviews:</strong> Regular</p>
+                        <p><strong>External Audits:</strong> Regulatory compliance</p>
+                    </div>
+                    <div class="emergency-box">
+                        <h3>🎯 Four Quality Areas</h3>
+                        <p><strong>1.</strong> Training and Assessment</p>
+                        <p><strong>2.</strong> Student Support Services</p>
+                        <p><strong>3.</strong> Governance and Administration</p>
+                        <p><strong>4.</strong> Training Product Development</p>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    <h3>📈 Continuous Improvement</h3>
+                    <p>Your feedback drives our improvements. We value your input and act on suggestions to enhance the student experience.</p>
+                </div>
+                <div class="policy-reference">
+                    📋 Aligned with Outcome Standards 2025 and National Code requirements
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 28: Digital Literacy & Technology -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Digital Literacy & Technology Support</h2>
+                <div class="highlight-box">
+                    <h3>💻 Digital Skills Assessment</h3>
+                    <ul>
+                        <li>Mandatory digital literacy test</li>
+                        <li>Skill level identification</li>
+                        <li>Personalized support plans</li>
+                        <li>Additional training if needed</li>
+                    </ul>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>🔧 Technology Support</h3>
+                        <ul>
+                            <li>Computer lab access with STUDENT password</li>
+                            <li>Free WiFi: MENZIES X6 (Password: menziesadmin)</li>
+                            <li>Printing and scanning facilities</li>
+                            <li>Technical helpdesk support</li>
+                        </ul>
+                    </div>
+                    <div class="contact-info">
+                        <h3>📚 Digital Resources</h3>
+                        <ul>
+                            <li>Online library access</li>
+                            <li>Digital textbooks and materials</li>
+                            <li>Video learning content</li>
+                            <li>Mobile learning apps</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="enhanced-feature">
+                    🌟 2025 Enhancement: Upgraded digital infrastructure and enhanced online learning capabilities
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 29: Health & Safety -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Health & Safety Requirements</h2>
+                <div class="emergency-info">
+                    <div class="emergency-box">
+                        <h3>🦺 Personal Protective Equipment</h3>
+                        <p><strong>Course-Specific Requirements:</strong></p>
+                        <ul>
+                            <li>Safety glasses and boots (Automotive)</li>
+                            <li>Uniforms and protective gear (Nursing)</li>
+                            <li>Specialized equipment (Dental)</li>
+                        </ul>
+                    </div>
+                    <div class="emergency-box">
+                        <h3>🏥 Health Requirements</h3>
+                        <p><strong>Healthcare Courses:</strong></p>
+                        <ul>
+                            <li>Immunization records</li>
+                            <li>Health declarations</li>
+                            <li>Working with Children Check</li>
+                            <li>Police Check (if required)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    <h3>⚠️ Safety Protocols</h3>
+                    <ul>
+                        <li>Mandatory safety inductions for practical areas</li>
+                        <li>Equipment operation training required</li>
+                        <li>Incident reporting procedures</li>
+                        <li>First aid trained staff on premises</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 30: Work Placement Support -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Work Placement Support</h2>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>👥 Placement Team</h3>
+                        <p><strong>Jake:</strong> Work Placement Coordinator</p>
+                        <p><strong>Neha & Manishka:</strong> Work Placement Support Officers</p>
+                        <p><strong>Courses:</strong> Nursing, Community Support, Ageing Support</p>
+                        <p><strong>Services:</strong> Placement sourcing, preparation, monitoring</p>
+                    </div>
+                    <div class="contact-info">
+                        <h3>🏢 Placement Process</h3>
+                        <ul>
+                            <li>Pre-placement preparation workshops</li>
+                            <li>Industry partner network access</li>
+                            <li>Regular monitoring and support</li>
+                            <li>Additional placement days ($250/day if required)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    <h3>📋 Placement Requirements</h3>
+                    <ul>
+                        <li>Professional behavior and appearance</li>
+                        <li>Punctuality and reliability</li>
+                        <li>Completion of required hours</li>
+                        <li>Satisfactory workplace assessments</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 31: Connect With Us -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Stay Connected With Menzies</h2>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>📱 Social Media</h3>
+                        <ul>
+                            <li>🔗 <strong>LinkedIn:</strong> #menziesinstitute</li>
+                            <li>📸 <strong>Instagram:</strong> #menziestechnology</li>
+                            <li>📘 <strong>Facebook:</strong> #menziestech</li>
+                        </ul>
+                    </div>
+                    <div class="contact-info">
+                        <h3>📧 Communications</h3>
+                        <ul>
+                            <li>Regular newsletter updates</li>
+                            <li>Industry news and opportunities</li>
+                            <li>Alumni network access</li>
+                            <li>Event notifications</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 32: Key Takeaways -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Key Takeaways - Your Success Checklist</h2>
+                <div class="highlight-box">
+                    <h3>✅ Essential Actions</h3>
+                    <ul>
+                        <li>📋 Complete Student Orientation Declaration Checklist</li>
+                        <li>🆔 Obtain USI and request Student ID card</li>
+                        <li>📱 Set up Canvas access and mobile app</li>
+                        <li>📞 Save important contact numbers</li>
+                        <li>📚 Familiarize yourself with key policies</li>
+                        <li>🤝 Connect with your support team</li>
+                    </ul>
+                </div>
+                <div class="emergency-info">
+                    <div class="emergency-box">
+                        <h3>🎯 Success Requirements</h3>
+                        <p><strong>Attendance:</strong> Attend all scheduled classes</p>
+                        <p><strong>Progress:</strong> Complete all required learning and assessments</p>
+                        <p><strong>Payments:</strong> Keep up to date with your payment plan</p>
+                    </div>
+                    <div class="emergency-box">
+                        <h3>📞 Emergency Contacts</h3>
+                        <p><strong>Emergency:</strong> 000</p>
+                        <p><strong>Institute:</strong> 1300 244 002</p>
+                        <p><strong>Lifeline:</strong> 131 114</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 33: Q&A Session -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Q&A SESSION</h2>
+                <div class="highlight-box">
+                    <h3>❓ Questions & Answers</h3>
+                    <p style="font-size: 2em; text-align: center;">Time for your questions!</p>
+                    <p style="text-align: center;">Our team is here to help clarify any aspect of your student journey</p>
+                </div>
+                <div class="contact-info">
+                    <h3>💬 How to Get Ongoing Support</h3>
+                    <ul>
+                        <li>Speak with your trainer or course coordinator</li>
+                        <li>Contact student services</li>
+                        <li>Use our formal feedback systems</li>
+                        <li>Access our comprehensive support services</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 34: Thank You -->
+        <div class="slide">
+            <div class="slide-content">
+                <h1>THANK YOU</h1>
+                <h2>Welcome to Menzies Institute of Technology</h2>
+                <div class="highlight-box">
+                    <p style="font-size: 1.8em; text-align: center;">Your Educational Journey Starts Here!</p>
+                    <p style="text-align: center;">We're committed to your success and excited to support you every step of the way.</p>
+                </div>
+                <div class="contact-info">
+                    <h3>🎓 Next Steps</h3>
+                    <ul>
+                        <li>Collect your timetable</li>
+                        <li>Complete orientation checklist</li>
+                        <li>Prepare for your first class</li>
+                        <li>Begin your journey to success!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousSlide()">← Previous</button>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+        <button class="nav-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            } else if (e.key === 'F11') {
+                e.preventDefault();
+                toggleFullscreen();
+            }
+        });
+
+        // Touch/swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                previousSlide();
+            }
+        }
+
+        // Auto-save progress in sessionStorage
+        function saveProgress() {
+            sessionStorage.setItem('orientationSlide', currentSlide);
+        }
+
+        function loadProgress() {
+            const saved = sessionStorage.getItem('orientationSlide');
+            if (saved) {
+                showSlide(parseInt(saved));
+            }
+        }
+
+        // Save progress on slide change
+        document.addEventListener('DOMContentLoaded', loadProgress);
+        window.addEventListener('beforeunload', saveProgress);
+    </script>
+</body>
+</html>
+        

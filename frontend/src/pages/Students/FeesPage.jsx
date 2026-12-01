@@ -1,45 +1,42 @@
+import { ArrowUpRight, FileText } from 'lucide-react'
 import SEO from '../../components/common/SEO'
 import PageHero from '../../components/common/PageHero'
 import Button from '../../components/common/Button'
 import Reveal from '../../components/animations/Reveal'
+import { useFees } from '../../hooks/useFees'
 import { site } from '../../data/site'
-import { documents } from '../../data/documents'
 
-const DOMESTIC_FEES_PDF =
-  documents.find((d) => d.id === 'domestic-fees-2026')?.url ??
-  'https://menzies.vic.edu.au/wp-content/uploads/2026/03/Domestic-2026-Menzies-Institute-of-Technology-Price-List-180326.pdf'
-
-const melbourneIndicativeTuition = [
-  { course: 'Diploma of Nursing (HLT54121)', tuition: 26500 },
-  { course: 'Certificate III in Individual Support', tuition: 3500 },
-  { course: 'Certificate IV in Ageing Support', tuition: 4300 },
-  { course: 'Diploma of Community Services', tuition: 12000 },
-  { course: 'Diploma of Dental Technology', tuition: 21000 },
-  { course: 'Certificate III in Automotive (Mechanical / Electrical)', tuition: 8900 },
-  { course: 'Certificate IV and Diploma of Automotive', tuition: 4000 },
+const TYPE_ORDER = [
+  'Domestic Students Fees',
+  'International Students Fees',
+  'Miscellaneous Fees',
+  'Redo and Reassessment Fee Schedule',
 ]
 
-function formatAud(amount) {
-  return new Intl.NumberFormat('en-AU', {
-    style: 'currency',
-    currency: 'AUD',
-    maximumFractionDigits: 0,
-  }).format(amount)
-}
-
 export default function FeesPage() {
+  const { fees, types, loading, error } = useFees()
+
+  const orderedTypes = [
+    ...TYPE_ORDER.filter((type) => types.includes(type)),
+    ...types.filter((type) => !TYPE_ORDER.includes(type)).sort((a, b) => a.localeCompare(b)),
+  ]
+
+  const grouped = orderedTypes
+    .map((type) => [type, fees.filter((item) => item.type === type)])
+    .filter(([, items]) => items.length > 0)
+
   return (
     <>
       <SEO
         title="Fees"
-        description="Course fees at Menzies College vary by qualification and intake. View indicative domestic Melbourne tuition from the 2026 price list and payment information."
+        description="Download current Menzies College fee schedules for domestic, international, miscellaneous and reassessment fees."
         path="/students/fees"
       />
 
       <PageHero
         eyebrow="Students"
         title="Fees and payments"
-        description="Fees depend on your course, campus, intake and student type. The figures below are verified indicative domestic tuition amounts for Melbourne delivery from the 2026 price list."
+        description="View and download the current published fee schedules. Always confirm the fees that apply to your course, campus and enrolment."
         breadcrumbs={[
           { label: 'Home', path: '/' },
           { label: 'Students', path: '/students/international-students' },
@@ -52,77 +49,112 @@ export default function FeesPage() {
       <section className="section-pad bg-ivory">
         <div className="container-premium max-w-4xl">
           <Reveal>
-            <p className="text-sm leading-relaxed text-slate">
-              International student fees, enrolment fees, material fees and other charges are published
-              separately and may differ from domestic schedules. Always refer to your offer letter and
-              the current price list for the fees that apply to your enrolment.
-            </p>
+            <div className="max-w-2xl">
+              <p className="eyebrow">Fee schedules</p>
+              <h2 className="display-title mt-4 text-balance">Published fee documents</h2>
+              <p className="mt-5 text-base leading-relaxed text-slate md:text-lg">
+                Select the schedule for your student type. Each link opens the official PDF in a new
+                tab. Fees are subject to change without notice.
+              </p>
+            </div>
           </Reveal>
 
           <Reveal delay={0.06}>
-            <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-mist bg-white shadow-soft">
-              <div className="border-b border-mist bg-lavender/50 px-6 py-4">
-                <h2 className="font-display text-xl text-navy">
-                  Domestic Melbourne — indicative tuition (2026)
-                </h2>
-                <p className="mt-1 text-xs text-slate">Tuition component only; subject to change.</p>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-mist bg-ivory/80 text-xs uppercase tracking-wider text-navy">
-                      <th className="px-6 py-4 font-semibold">Course</th>
-                      <th className="px-6 py-4 font-semibold">Indicative tuition (AUD)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {melbourneIndicativeTuition.map((row, index) => (
-                      <tr
-                        key={row.course}
-                        className={index % 2 === 0 ? 'bg-white' : 'bg-ivory/40'}
-                      >
-                        <td className="px-6 py-4 text-navy">{row.course}</td>
-                        <td className="px-6 py-4 font-semibold text-royal">
-                          {formatAud(row.tuition)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="border-t border-mist px-6 py-4 text-xs text-slate">
-                Figures sourced from the Domestic 2026 Price List (Melbourne). Fees are subject to
-                change without notice. Government subsidies, concessions and payment plans may affect
-                your final amount—confirm at enrolment.
-              </div>
+            <div className="mt-8 flex items-center justify-between gap-4 border-b border-mist pb-4">
+              {(loading || error) && (
+                <p className="text-sm text-slate">
+                  {loading ? 'Loading fee schedules…' : 'Unable to load fee schedules'}
+                </p>
+              )}
+             
             </div>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="mt-8">
-              <Button href={DOMESTIC_FEES_PDF} external variant="primary">
-                Download full 2026 price list (PDF)
-              </Button>
+          {loading && (
+            <div className="mt-8 space-y-8" aria-hidden>
+              {Array.from({ length: 3 }).map((_, index) => (
+                <div key={index} className="space-y-3">
+                  <div className="h-6 w-48 animate-pulse rounded-lg bg-white/80" />
+                  <div className="h-16 animate-pulse rounded-2xl bg-white/80" />
+                  <div className="h-16 animate-pulse rounded-2xl bg-white/80" />
+                </div>
+              ))}
             </div>
-          </Reveal>
+          )}
+
+          {!loading && error && (
+            <Reveal>
+              <div className="mt-8 rounded-2xl border border-dashed border-mist bg-white px-6 py-10 text-center">
+                <p className="text-sm text-slate">{error}</p>
+              </div>
+            </Reveal>
+          )}
+
+          {!loading && !error && fees.length === 0 && (
+            <Reveal>
+              <div className="mt-8 rounded-2xl border border-dashed border-mist bg-white px-6 py-10 text-center">
+                <p className="text-sm text-slate">No fee schedules are available yet.</p>
+              </div>
+            </Reveal>
+          )}
+
+          {!loading && !error && grouped.length > 0 && (
+            <div className="mt-10 space-y-12">
+              {grouped.map(([type, items]) => (
+                <section key={type}>
+                  <Reveal>
+                    <h3 className="font-display text-2xl text-navy md:text-3xl">{type}</h3>
+                  </Reveal>
+
+                  <ul className="mt-5 space-y-3">
+                    {items.map((doc, index) => (
+                      <Reveal key={doc.id} delay={Math.min(index * 0.04, 0.2)}>
+                        <li>
+                          <a
+                            href={doc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center gap-4 rounded-2xl border border-mist bg-white px-5 py-5 shadow-soft transition hover:-translate-y-0.5 hover:border-royal/35 hover:shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal md:gap-5 md:px-6"
+                          >
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-lavender text-royal transition group-hover:bg-royal group-hover:text-white">
+                              <FileText className="h-5 w-5" aria-hidden />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-display text-lg leading-snug text-navy transition group-hover:text-royal md:text-xl">
+                                {doc.title}
+                              </span>
+                              <span className="mt-1.5 block text-xs font-semibold tracking-wide text-royal md:text-sm">
+                                Download
+                              </span>
+                            </span>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mist bg-ivory text-slate transition group-hover:border-royal group-hover:bg-royal group-hover:text-white">
+                              <ArrowUpRight className="h-4 w-4" aria-hidden />
+                            </span>
+                          </a>
+                        </li>
+                      </Reveal>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       <section className="section-pad bg-lavender">
-        <div className="container-premium grid gap-10 lg:grid-cols-2">
+        <div className="container-premium grid gap-10 lg:grid-cols-2 lg:items-start">
           <Reveal>
             <p className="eyebrow">Payments</p>
             <h2 className="display-title mt-4">Payment and refunds</h2>
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate">
+            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate md:text-base">
               <p>
                 Payment arrangements, due dates and accepted methods are outlined in the Fees and
-                Payments policy and your enrolment documentation. Use authorised forms for credit card
-                payments where required.
+                Payments policy and your enrolment documentation.
               </p>
               <p>
                 Refund requests must be submitted using the Application for Refund of Fees Form and
-                assessed according to the college Refunds policy and applicable legislative requirements
-                for international students where relevant.
+                assessed according to the college Refunds policy.
               </p>
             </div>
             <div className="mt-8 flex flex-wrap gap-4">
@@ -134,14 +166,15 @@ export default function FeesPage() {
               </Button>
             </div>
           </Reveal>
+
           <Reveal delay={0.08}>
-            <article className="rounded-[1.75rem] bg-white p-8 shadow-soft">
-              <h3 className="font-display text-2xl text-navy">Need a fee quote?</h3>
-              <p className="mt-4 text-sm text-slate">
-                Contact our team with your chosen course and preferred intake. We will confirm tuition,
-                enrolment and material fees that apply to your circumstances.
+            <article className="rounded-[1.75rem] border border-mist bg-white p-8 shadow-soft md:p-10">
+              <h3 className="font-display text-2xl text-navy md:text-3xl">Need a fee quote?</h3>
+              <p className="mt-4 text-sm leading-relaxed text-slate md:text-base">
+                Contact admissions with your course and preferred intake. We will confirm tuition,
+                enrolment and material fees for your circumstances.
               </p>
-              <ul className="mt-6 space-y-2 text-sm text-navy">
+              <ul className="mt-6 space-y-3 text-sm text-navy">
                 <li>
                   <span className="text-slate">Phone:</span>{' '}
                   <a href={`tel:${site.phone}`} className="font-semibold text-royal hover:underline">
@@ -150,7 +183,10 @@ export default function FeesPage() {
                 </li>
                 <li>
                   <span className="text-slate">Email:</span>{' '}
-                  <a href={`mailto:${site.email}`} className="font-semibold text-royal hover:underline">
+                  <a
+                    href={`mailto:${site.email}`}
+                    className="font-semibold text-royal hover:underline"
+                  >
                     {site.email}
                   </a>
                 </li>

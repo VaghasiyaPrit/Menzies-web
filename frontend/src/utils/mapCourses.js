@@ -24,7 +24,9 @@ export function mapApiCourse(item, programme = null) {
   const cricos = String(item.cricos_code || item.Cricos_Code || '').trim()
   const programmeId = item.programme_id ?? programme?.programmeId ?? programme?.id
 
-  const matched =
+  const detailBlob = `${item.course_detail || ''} ${item.other_details || ''}`.toLowerCase()
+
+  let matched =
     staticCourses.find(
       (course) =>
         (code && course.vetCode?.toLowerCase() === code.toLowerCase()) ||
@@ -32,6 +34,17 @@ export function mapApiCourse(item, programme = null) {
           course.title.toLowerCase() === String(item.course_name).toLowerCase()) ||
         (item.course_name && course.slug === slugify(item.course_name)),
     ) || null
+
+  if (!matched) {
+    if (detailBlob.includes('oba') || detailBlob.includes('outcome based assessment')) {
+      matched = staticCourses.find((course) => course.id === 'oba-preparation') || null
+    } else if (
+      detailBlob.includes('dual qualification') ||
+      detailBlob.includes('electrical and automotive mechanical dual')
+    ) {
+      matched = staticCourses.find((course) => course.id === 'dual-automotive') || null
+    }
+  }
 
   const name =
     item.course_name ||
@@ -69,7 +82,7 @@ export function mapApiCourse(item, programme = null) {
       (detailText ? detailText.slice(0, 220) : '') ||
       (name ? `${name} is offered through Menzies College of Nursing & Health.` : ''),
     description: matched?.description || '',
-    image: programme?.image || matched?.image || DEFAULT_PROGRAMME_IMAGE,
+    image: matched?.image || programme?.image || DEFAULT_PROGRAMME_IMAGE,
     campuses: matched?.campuses || [],
     status: item.status !== false,
   }

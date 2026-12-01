@@ -113,7 +113,7 @@ export default function SupportPage() {
             <h2 className="display-title">Related resources</h2>
             <p className="mt-5 text-white/70">
               Forms, handbooks and policies complement the support services above. Current students can
-              also access Canvas and placement booking portals.
+              also access the Canvas learning portal.
             </p>
           </Reveal>
           <Reveal delay={0.08}>

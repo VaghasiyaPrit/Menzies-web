@@ -67,9 +67,13 @@ export default function CategoryPage() {
           </Reveal>
 
           {categoryCourses.length > 0 ? (
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-14 flex flex-wrap gap-6">
               {categoryCourses.map((course, index) => (
-                <Reveal key={course.id} delay={index * 0.05}>
+                <Reveal
+                  key={course.id}
+                  delay={index * 0.05}
+                  className="flex w-full sm:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]"
+                >
                   <CourseCard course={course} compact />
                 </Reveal>
               ))}

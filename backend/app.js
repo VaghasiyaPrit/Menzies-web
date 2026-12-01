@@ -1,24 +1,32 @@
-import 'dotenv/config'
+import dotenv from 'dotenv'
 import express from 'express'
 import cors from 'cors'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { connectDB } from './src/config/db.js'
+import { ensureDB } from './src/config/db.js'
 import healthRoutes from './src/routes/health.js'
 import enquiryRoutes, { createAgentEnquiry } from './src/routes/enquiry.js'
 import programmesRoutes from './src/routes/programmes.js'
 import coursesRoutes from './src/routes/courses.js'
 import allCoursesRoutes from './src/routes/allCourses.js'
 import courseDetailRoutes from './src/routes/courseDetail.js'
+import termsRoutes from './src/routes/terms.js'
+import formsRoutes from './src/routes/forms.js'
+import educationAgentsRoutes from './src/routes/educationAgents.js'
+import feesRoutes from './src/routes/fees.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const envFile = ['.env', 'env']
+  .map((name) => path.join(__dirname, name))
+  .find((filePath) => fs.existsSync(filePath))
+if (envFile) dotenv.config({ path: envFile })
 
 // No manual copy needed: upload frontend/dist next to backend/
 // Optional: backend/public if you use prepare:upload
 const candidateDirs = [
-  path.resolve(__dirname, '../frontend/dist'),
   path.resolve(__dirname, './public'),
+  path.resolve(__dirname, '../frontend/dist'),
 ]
 
 const frontendDist =
@@ -45,6 +53,10 @@ app.get('/api', (_req, res) => {
       courses: 'GET /api/courses?programme_id=1',
       allCourses: 'GET /api/all-courses',
       courseDetail: 'GET /api/course-detail?course_id=1',
+      terms: 'GET /api/terms',
+      forms: 'GET /api/forms',
+      educationAgents: 'GET /api/education-agents',
+      fees: 'GET /api/fees',
       enquiry: 'POST /api/enquiry',
       agentEnquiry: 'POST /api/agent-enquiry',
     },
@@ -56,11 +68,15 @@ app.use('/api/programmes', programmesRoutes)
 app.use('/api/courses', coursesRoutes)
 app.use('/api/all-courses', allCoursesRoutes)
 app.use('/api/course-detail', courseDetailRoutes)
+app.use('/api/terms', termsRoutes)
+app.use('/api/forms', formsRoutes)
+app.use('/api/education-agents', educationAgentsRoutes)
+app.use('/api/fees', feesRoutes)
 app.use('/api/enquiry', enquiryRoutes)
 app.post('/api/agent-enquiry', createAgentEnquiry)
 
 if (hasFrontendBuild) {
-  app.use(express.static(frontendDist))
+  app.use(express.static(frontendDist, { index: false }))
 
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next()
@@ -82,21 +98,30 @@ app.use((err, _req, res, _next) => {
 })
 
 async function start() {
-  try {
-    await connectDB()
+  const server = app.listen(PORT, () => {
+    console.log(`Menzies backend listening on http://localhost:${PORT}`)
+    if (hasFrontendBuild) {
+      console.log(`Frontend served from ${frontendDist}`)
+    } else {
+      console.log('Frontend public missing — API only mode')
+    }
+  })
+
+  server.on('error', (error) => {
+    console.error('HTTP server error:', error.message)
+  })
+
+  const db = await ensureDB()
+  if (db) {
     console.log('Database connection ready.')
-    app.listen(PORT, () => {
-      console.log(`Menzies backend listening on http://localhost:${PORT}`)
-      if (hasFrontendBuild) {
-        console.log(`Frontend served from ${frontendDist}`)
-      } else {
-        console.log('Frontend public missing — API only mode')
-      }
-    })
-  } catch (error) {
-    console.error('Failed to start backend:', error.message)
-    process.exit(1)
+  } else {
+    console.warn('Starting without database. API data routes will fail until DB is reachable.')
   }
 }
 
-start()
+start().catch((error) => {
+  console.error('Failed to start backend:', error.message)
+  app.listen(PORT, () => {
+    console.log(`Menzies backend listening in degraded mode on port ${PORT}`)
+  })
+})

@@ -9,7 +9,7 @@ export default function CampusesPage() {
     <>
       <SEO
         title="Our Campuses"
-        description="Visit Menzies campuses in West Melbourne, North Melbourne and Perth for practical vocational training."
+        description="Visit Menzies campuses in West Melbourne and Perth for training sessions and practical demonstration / simulation practical sessions."
         path="/about/campuses"
       />
       <PageHero

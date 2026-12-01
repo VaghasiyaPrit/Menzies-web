@@ -120,8 +120,8 @@ export default function InternationalStudentsPage() {
                 <MapPin className="h-6 w-6 text-royal" />
                 <h3 className="mt-4 font-display text-xl text-navy">Campus locations</h3>
                 <p className="mt-3 text-sm text-slate">
-                  Training is delivered from our Spencer Street campus in West Melbourne, automotive
-                  workshops in North Melbourne, and selected programs in Perth. See{' '}
+                  Training is delivered from our Spencer Street campus in West Melbourne and our Perth
+                  campus (international students only). See{' '}
                   <Link to="/about/campuses" className="font-semibold text-royal hover:underline">
                     our campuses
                   </Link>{' '}

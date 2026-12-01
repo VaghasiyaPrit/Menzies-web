@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Use only when URL Rewrite is installed and Node.js is OFF.
+  Requires IIS URL Rewrite module.
+-->
+<configuration>
+  <system.webServer>
+    <defaultDocument enabled="true">
+      <files>
+        <clear />
+        <add value="public/index.html" />
+      </files>
+    </defaultDocument>
+
+    <rewrite>
+      <rules>
+        <rule name="RootToPublicIndex" stopProcessing="true">
+          <match url="^$" />
+          <action type="Rewrite" url="public/index.html" />
+        </rule>
+        <rule name="PublicFile" stopProcessing="true">
+          <match url="^(.*)$" />
+          <conditions logicalGrouping="MatchAll">
+            <add input="{APPL_PHYSICAL_PATH}public\{R:1}" matchType="IsFile" />
+          </conditions>
+          <action type="Rewrite" url="public/{R:1}" />
+        </rule>
+        <rule name="SpaFallback" stopProcessing="true">
+          <match url=".*" />
+          <conditions logicalGrouping="MatchAll">
+            <add input="{REQUEST_FILENAME}" matchType="IsFile" negate="true" />
+            <add input="{REQUEST_URI}" pattern="^/api(/|$)" negate="true" />
+          </conditions>
+          <action type="Rewrite" url="public/index.html" />
+        </rule>
+      </rules>
+    </rewrite>
+
+    <httpErrors existingResponse="PassThrough" />
+  </system.webServer>
+</configuration>

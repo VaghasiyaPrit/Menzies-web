@@ -11,16 +11,25 @@ export const site = {
   phoneIntl: '+61 1300 244 002',
   fax: '+61 3 9328 5879',
   website: 'https://www.menzies.vic.edu.au',
+  assetsBaseUrl: 'https://website.menzies.vic.edu.au',
+  /** Relative /files/... links so IIS serves PDFs without Node (avoids 500 when API is down). */
+  fileUrlsUseRelative: true,
+  /**
+   * Public PDF URLs (Express/IIS serve `public/files/...`).
+   * Admin DB paths like admin/assets/files/term_condition/… are rewritten in resolveAssetFileUrl.
+   */
+  termConditionPath: 'files/term_condition',
+  studentFormPath: 'files/student_form',
+  educationAgentPath: 'files/agent',
+  feePath: 'files/fee',
   hours: '8.30AM – 4.30PM AEST',
   canvas: 'https://menzies.instructure.com/',
-  placement: 'https://placement.menzies.vic.edu.au/',
   studyMelbourne: 'https://studymelbourne.vic.gov.au/',
   livingCosts: 'https://www.studyaustralia.gov.au/english/live/living-and-education-costs/living-costs-in-australia',
   social: {
-    facebook: 'https://www.facebook.com/',
-    linkedin: 'https://www.linkedin.com/',
-    instagram: 'https://www.instagram.com/',
-    youtube: 'https://www.youtube.com/',
+    facebook: 'https://www.facebook.com/MenziesCollege',
+    linkedin: 'https://au.linkedin.com/company/menzies-institute-of-technology',
+    instagram: 'https://www.instagram.com/menzies.college',
   },
 }
 
@@ -34,31 +43,11 @@ export const campuses = [
     mapEmbed:
       'https://www.google.com/maps?q=Level+4,+355+Spencer+Street,+West+Melbourne+VIC+3003&output=embed',
     facilities: [
-      'Nursing simulation environments',
-      'Dental technology laboratories',
-      'Pathology practical spaces',
-      'Modern classrooms and learning hubs',
-      'Student support services',
+      'Training sessions',
+      'Practical demonstration / Simulation practical sessions',
     ],
     image:
       '/img/site/photo-1497366216548-37526070297c.jpg',
-  },
-  {
-    id: 'automotive',
-    name: 'Automotive Practical Workshop',
-    city: 'North Melbourne',
-    state: 'VIC',
-    address: '234–244 Macaulay Road, North Melbourne, VIC 3051, Australia',
-    mapEmbed:
-      'https://www.google.com/maps?q=234-244+Macaulay+Road,+North+Melbourne+VIC+3051&output=embed',
-    facilities: [
-      'Industry-simulated automotive workshop',
-      'Mechanical and electrical training bays',
-      'Diagnostic equipment',
-      'Practical assessment spaces',
-    ],
-    image:
-      '/img/site/photo-1487754180451-c456f719a1fc.jpg',
   },
   {
     id: 'perth',
@@ -69,11 +58,11 @@ export const campuses = [
     phone: '0415 872 050',
     mapEmbed:
       'https://www.google.com/maps?q=Level+7,+251+Adelaide+Terrace,+Perth+WA+6000&output=embed',
+    note: 'International students only',
     facilities: [
-      'Classroom-based vocational training',
-      'Aged care and community services pathways',
-      'Pathology training delivery',
-      'Student administration support',
+      'Training sessions',
+      'Practical demonstration / Simulation practical sessions',
+      'International students only',
     ],
     image:
       '/img/site/photo-1521737711867-e3b97375f902.jpg',

@@ -35,7 +35,6 @@ export default function Footer() {
                 { href: site.social.facebook, label: 'Facebook' },
                 { href: site.social.linkedin, label: 'LinkedIn' },
                 { href: site.social.instagram, label: 'Instagram' },
-                { href: site.social.youtube, label: 'YouTube' },
               ].map(({ href, label }) => (
                 <a
                   key={label}

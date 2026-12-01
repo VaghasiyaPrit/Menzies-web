@@ -89,6 +89,44 @@ export async function fetchCourseDetail(courseId) {
   })
 }
 
+export async function fetchTerms() {
+  return cachedRequest('terms', async () => {
+    const response = await fetch(`${API_BASE}/api/terms`)
+    const payload = await parseJsonResponse(
+      response,
+      'Unable to load terms and conditions right now.',
+    )
+    return Array.isArray(payload?.data) ? payload.data : []
+  })
+}
+
+export async function fetchForms() {
+  return cachedRequest('forms', async () => {
+    const response = await fetch(`${API_BASE}/api/forms`)
+    const payload = await parseJsonResponse(response, 'Unable to load forms right now.')
+    return Array.isArray(payload?.data) ? payload.data : []
+  })
+}
+
+export async function fetchEducationAgents() {
+  return cachedRequest('education-agents', async () => {
+    const response = await fetch(`${API_BASE}/api/education-agents`)
+    const payload = await parseJsonResponse(
+      response,
+      'Unable to load education agents list right now.',
+    )
+    return Array.isArray(payload?.data) ? payload.data : []
+  })
+}
+
+export async function fetchFees() {
+  return cachedRequest('fees', async () => {
+    const response = await fetch(`${API_BASE}/api/fees`)
+    const payload = await parseJsonResponse(response, 'Unable to load fees right now.')
+    return Array.isArray(payload?.data) ? payload.data : []
+  })
+}
+
 export async function submitEnquiry(payload) {
   const response = await fetch(`${API_BASE}/api/enquiry`, {
     method: 'POST',

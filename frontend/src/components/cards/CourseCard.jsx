@@ -10,16 +10,16 @@ export default function CourseCard({ course, compact = false }) {
     <motion.article
       whileHover={{ y: -6 }}
       transition={{ duration: 0.35 }}
-      className="group overflow-hidden rounded-[1.5rem] border border-mist bg-white shadow-soft"
+      className="group flex h-full overflow-hidden rounded-[1.5rem] border border-mist bg-white shadow-soft"
     >
       <Link
         to={`/courses/${course.category}/${course.slug}${
           course.courseId ? `?id=${course.courseId}` : ''
         }`}
-        className="block"
+        className="flex h-full w-full flex-col"
       >
         <div
-          className={`relative overflow-hidden bg-navy-soft ${
+          className={`relative shrink-0 overflow-hidden bg-navy-soft ${
             compact ? 'aspect-[16/9]' : 'aspect-[16/11]'
           }`}
         >
@@ -42,7 +42,7 @@ export default function CourseCard({ course, compact = false }) {
             {course.level}
           </span>
         </div>
-        <div className={compact ? 'p-5' : 'p-6'}>
+        <div className={`flex flex-1 flex-col ${compact ? 'p-5' : 'p-6'}`}>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-royal">
             {course.vetCode}
             {course.cricos ? ` · CRICOS ${course.cricos}` : ''}
@@ -58,7 +58,7 @@ export default function CourseCard({ course, compact = false }) {
             <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate">{course.overview}</p>
           ) : null}
           <div
-            className={`${compact ? 'mt-4' : 'mt-5'} inline-flex items-center gap-2 text-sm font-semibold text-navy`}
+            className={`mt-auto ${compact ? 'pt-4' : 'pt-5'} inline-flex items-center gap-2 text-sm font-semibold text-navy`}
           >
             Explore course
             <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

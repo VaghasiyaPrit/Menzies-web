@@ -100,8 +100,7 @@ export const courses = [
       'Professional experience placement is a required component of the Diploma of Nursing. Placement arrangements and compliance checks apply.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $26,500 (2026 price list), plus enrolment and material fees as published. Fees are subject to change. Request a current fee schedule for your intake.',
-    image:
-      '/img/site/photo-1576091160550-2173dba999ef.jpg',
+    image: '/img/courses/diploma-of-nursing.jpg',
     faqs: [
       {
         q: 'Does this course support Enrolled Nurse registration?',
@@ -150,8 +149,7 @@ export const courses = [
     placement: 'Professional work placement is held at dental clinics as part of course delivery.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $21,000 (2026 price list), plus enrolment and material fees. Fees are subject to change.',
-    image:
-      '/img/site/photo-1588776814546-1ffcf47267a5.jpg',
+    image: '/img/courses/diploma-of-dental-technology.jpg',
     faqs: [
       {
         q: 'Is training mostly practical?',
@@ -218,8 +216,7 @@ export const courses = [
     placement: 'Work placement is a required component of this course.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $3,500 (2026 price list), plus enrolment and material fees. Fees are subject to change.',
-    image:
-      '/img/site/photo-1559839734-2b71ea197ec2.jpg',
+    image: '/img/courses/certificate-iii-individual-support.jpg',
     faqs: [],
     related: ['chc43015', 'chc52025', 'hlt54121'],
   },
@@ -250,8 +247,7 @@ export const courses = [
     placement: 'Work placement is a required component.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $4,300 (2026 price list), plus enrolment and material fees. Fees are subject to change.',
-    image:
-      '/img/site/photo-1581579438747-1dc8d64bb4c0.jpg',
+    image: '/img/courses/certificate-iv-ageing-support.jpg',
     faqs: [],
     related: ['chc33021', 'chc52025'],
   },
@@ -282,8 +278,7 @@ export const courses = [
     placement: 'Work placement requirements apply. Confirm current hours with admissions.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $12,000 (2026 price list), plus enrolment and material fees. Fees are subject to change.',
-    image:
-      '/img/site/photo-1582213782179-e0d53f98f2ca.jpg',
+    image: '/img/courses/diploma-of-community-services.jpg',
     faqs: [],
     related: ['chc33021', 'chc43015'],
   },
@@ -324,8 +319,7 @@ export const courses = [
     placement:
       'No mandatory work placement requirement applies for the Pathology Assistance specialisation. Optional workplace-based learning may have additional compliance requirements.',
     feesNote: 'Fee information varies by campus and intake. Request a current fee schedule from admissions.',
-    image:
-      '/img/site/photo-1582719471384-894fbb16e074.jpg',
+    image: '/img/courses/certificate-iii-pathology.jpg',
     faqs: [
       {
         q: 'Is work placement mandatory?',
@@ -347,7 +341,7 @@ export const courses = [
     category: 'automotive',
     level: 'Certificate III',
     duration: '56 weeks (51 tuition + 5 holiday)',
-    campuses: ['spencer', 'automotive'],
+    campuses: ['spencer'],
     overview:
       'Mechanical stream foundation qualification delivered in a state-of-the-art automotive workshop that simulates real workplace conditions.',
     description:
@@ -365,8 +359,7 @@ export const courses = [
     placement: 'Practical workshop training is central to delivery. Confirm any external placement requirements with admissions.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $8,900 (2026 price list), plus enrolment and material fees. Fees are subject to change.',
-    image:
-      '/img/site/photo-1486262715619-67b85e0b08d3.jpg',
+    image: '/img/courses/certificate-iii-light-vehicle.jpg',
     faqs: [],
     related: ['aur40216', 'aur50216', 'aur30320'],
   },
@@ -379,7 +372,7 @@ export const courses = [
     category: 'automotive',
     level: 'Certificate III',
     duration: '56 weeks (47 tuition + 9 holiday)',
-    campuses: ['spencer', 'automotive'],
+    campuses: ['spencer'],
     overview:
       'Electrical stream foundation qualification focusing on automotive electrical systems and workshop practice.',
     description:
@@ -397,8 +390,7 @@ export const courses = [
     placement: 'Practical workshop training is central to delivery.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $8,900 (2026 price list), plus enrolment and material fees. Fees are subject to change.',
-    image:
-      '/img/site/photo-1492144534655-ae79c964c9d7.jpg',
+    image: '/img/courses/certificate-iii-auto-electrical.jpg',
     faqs: [],
     related: ['aur40620', 'aur30620'],
   },
@@ -411,7 +403,7 @@ export const courses = [
     category: 'automotive',
     level: 'Certificate IV',
     duration: '24 weeks (22 tuition + 2 holiday)',
-    campuses: ['spencer', 'automotive'],
+    campuses: ['spencer'],
     overview:
       'Advanced mechanical diagnosis pathway. Pre-requisite completion of AUR30620 is required for packaged progression.',
     description:
@@ -428,8 +420,7 @@ export const courses = [
     placement: 'Workshop-based practical training applies.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $4,000 (2026 price list), plus material fees where applicable. Fees are subject to change.',
-    image:
-      '/img/site/photo-1503376780353-7e6692767b70.jpg',
+    image: '/img/courses/certificate-iv-auto-mechanical-diagnosis.jpg',
     faqs: [],
     related: ['aur30620', 'aur50216'],
   },
@@ -442,7 +433,7 @@ export const courses = [
     category: 'automotive',
     level: 'Certificate IV',
     duration: '24 weeks (22 tuition + 2 holiday)',
-    campuses: ['spencer', 'automotive'],
+    campuses: ['spencer'],
     overview:
       'Advanced automotive electrical pathway. Pre-requisite completion of AUR30320 is required for packaged progression.',
     description:
@@ -459,8 +450,7 @@ export const courses = [
     placement: 'Workshop-based practical training applies.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $4,000 (2026 price list), plus material fees where applicable. Fees are subject to change.',
-    image:
-      '/img/site/photo-1493238796680-925bd6485b1f.jpg',
+    image: '/img/courses/certificate-iv-auto-electrical.jpg',
     faqs: [],
     related: ['aur30320', 'aur50216'],
   },
@@ -473,7 +463,7 @@ export const courses = [
     category: 'automotive',
     level: 'Diploma',
     duration: '24 weeks (21 tuition + 3 holiday)',
-    campuses: ['spencer', 'automotive'],
+    campuses: ['spencer'],
     overview:
       'Diploma-level automotive technology pathway. Pre-requisite completion of AUR40216 is required for packaged progression.',
     description:
@@ -490,8 +480,7 @@ export const courses = [
     placement: 'Workshop-based practical training applies.',
     feesNote:
       'Domestic Melbourne indicative tuition: AUD $4,000 (2026 price list), plus material fees where applicable. Fees are subject to change.',
-    image:
-      '/img/site/photo-1552519507-da3b142c6e3d.jpg',
+    image: '/img/courses/diploma-of-automotive-technology.jpg',
     faqs: [],
     related: ['aur40216', 'aur30620'],
   },
@@ -528,8 +517,7 @@ export const courses = [
       '2-week post-registration internship at an Australian healthcare facility arranged and managed by Menzies and supervised by a Registered Nurse facilitator.',
     feesNote:
       'Published program fee (as of Feb 2023 reference on source page): Total AUD $10,000 including tuition/material/placement allocation components and AUD $500 non-refundable enrolment fee. Initial deposit AUD $5,000 to confirm enrolment; remaining AUD $5,000 after passing MCQ. Fees are subject to change — confirm current pricing before applying.',
-    image:
-      '/img/site/photo-1631217868264-e5b90bb7e133.jpg',
+    image: '/img/courses/oba-preparation.jpg',
     faqs: [
       {
         q: 'What are the program stages?',
@@ -541,6 +529,40 @@ export const courses = [
       },
     ],
     related: ['hlt54121'],
+  },
+  {
+    id: 'dual-automotive',
+    slug: 'dual-automotive-qualification-package',
+    title: 'Dual Automotive Qualification Package Electrical + Mechanical Stream',
+    vetCode: '',
+    cricos: null,
+    category: 'automotive',
+    level: 'Package',
+    duration: '',
+    campuses: ['spencer'],
+    overview:
+      'Menzies College is the only RTO in Victoria to deliver the Automotive Electrical and Automotive Mechanical Dual Qualification package.',
+    description:
+      'A packaged electrical and mechanical automotive pathway combining Certificate III, Certificate IV and Diploma stages with credit transfer progression.',
+    learn: [
+      'Automotive electrical diagnosis and repair',
+      'Light vehicle mechanical service and repair',
+      'Advanced diagnostic practice',
+      'Workshop safety and quality practices',
+    ],
+    career: [
+      'Automotive Electrical Technician',
+      'Light Vehicle Mechanical Technician',
+      'Dual-skilled automotive workshop roles',
+    ],
+    entryDomestic: 'Individual qualification entry requirements apply. Confirm current packaging with admissions.',
+    entryInternational: 'Individual qualification and CRICOS entry requirements apply.',
+    english: 'English language requirements apply for international enrolments.',
+    placement: 'Workshop-based practical training applies across the packaged pathway.',
+    feesNote: 'Package fees vary by intake and study mode. Request a current fee schedule from admissions.',
+    image: '/img/courses/dual-automotive-package.jpg',
+    faqs: [],
+    related: ['aur30320', 'aur30620', 'aur40620', 'aur40216', 'aur50216'],
   },
 ]
 

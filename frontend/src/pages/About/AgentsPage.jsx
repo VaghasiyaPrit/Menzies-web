@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { FileText, ArrowUpRight } from 'lucide-react'
 import SEO from '../../components/common/SEO'
 import PageHero from '../../components/common/PageHero'
 import Reveal from '../../components/animations/Reveal'
 import Button from '../../components/common/Button'
 import { submitAgentEnquiry } from '../../services/api'
+import { useEducationAgents } from '../../hooks/useEducationAgents'
 import { site } from '../../data/site'
 
 const initial = {
@@ -20,6 +22,7 @@ export default function AgentsPage() {
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const { agents, loading: agentsLoading, error: agentsError } = useEducationAgents()
 
   const validate = () => {
     const next = {}
@@ -85,6 +88,62 @@ export default function AgentsPage() {
               <li>Email: {site.email}</li>
               <li>Phone: {site.phone}</li>
             </ul>
+
+            <div className="mt-8 overflow-hidden rounded-[1.5rem] border border-royal/15 bg-gradient-to-br from-lavender/70 via-white to-white p-5 shadow-soft ring-1 ring-royal/10 md:p-6">
+              <div className="flex items-center gap-3">
+                <span className="h-px flex-1 bg-royal/20" aria-hidden />
+                <p className="shrink-0 text-xs font-semibold uppercase tracking-[0.2em] text-royal">
+                  Approved agents
+                </p>
+                <span className="h-px flex-1 bg-royal/20" aria-hidden />
+              </div>
+
+              <div className="mt-5">
+                {agentsLoading && (
+                  <div className="h-[4.75rem] animate-pulse rounded-2xl bg-lavender/55" aria-hidden />
+                )}
+                {!agentsLoading && agentsError && (
+                  <p className="rounded-2xl border border-mist bg-white px-5 py-4 text-sm text-slate">
+                    {agentsError}
+                  </p>
+                )}
+                {!agentsLoading && !agentsError && agents.length === 0 && (
+                  <p className="rounded-2xl border border-dashed border-mist bg-white px-5 py-4 text-sm text-slate">
+                    The approved agents list is not available yet.
+                  </p>
+                )}
+                {!agentsLoading && !agentsError && agents.length > 0 && (
+                  <ul className="space-y-3">
+                    {agents.map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex items-center gap-4 rounded-2xl border border-mist bg-white px-5 py-5 shadow-soft transition hover:-translate-y-0.5 hover:border-royal/35 hover:shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal md:gap-5 md:px-6"
+                        >
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-lavender text-royal shadow-sm transition group-hover:bg-royal group-hover:text-white group-hover:shadow-soft">
+                            <FileText className="h-5 w-5" aria-hidden />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-display text-lg leading-snug text-navy transition group-hover:text-royal md:text-xl">
+                              {item.title}
+                            </span>
+                            <span className="mt-1.5 block text-xs font-semibold tracking-wide text-royal md:text-sm">
+                              View document
+                            </span>
+                          </span>
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mist bg-ivory text-slate transition group-hover:border-royal group-hover:bg-royal group-hover:text-white">
+                            <ArrowUpRight className="h-4 w-4" aria-hidden />
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
             <div className="mt-8">
               <Button href={`mailto:${site.email}`} variant="secondary">
                 Email Admissions

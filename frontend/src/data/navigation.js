@@ -30,7 +30,6 @@ export const primaryNav = [
     children: [
       { label: 'Student Hub', path: '/current-students' },
       { label: 'Canvas Login', path: 'https://menzies.instructure.com/', external: true },
-      { label: 'Placement Booking', path: 'https://placement.menzies.vic.edu.au/', external: true },
     ],
   },
   {

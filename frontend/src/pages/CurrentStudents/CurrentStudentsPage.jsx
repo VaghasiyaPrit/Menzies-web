@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, FileText, LifeBuoy, Shield, ExternalLink } from 'lucide-react'
+import { BookOpen, FileText, LifeBuoy, Shield, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SEO from '../../components/common/SEO'
 import PageHero from '../../components/common/PageHero'
@@ -38,14 +38,14 @@ export default function CurrentStudentsPage() {
     <>
       <SEO
         title="Current Students"
-        description="Student hub for Menzies College: Canvas login, placement booking, forms, support and policies."
+        description="Student hub for Menzies College: Canvas login, forms, support and policies."
         path="/current-students"
       />
 
       <PageHero
         eyebrow="Current Students"
         title="Student hub"
-        description="Access learning systems, placement tools and college resources. This page is an information hub—not a login portal."
+        description="Access learning systems and college resources. This page is an information hub—not a login portal."
         breadcrumbs={[
           { label: 'Home', path: '/' },
           { label: 'Current Students' },
@@ -58,13 +58,13 @@ export default function CurrentStudentsPage() {
         <div className="container-premium">
           <Reveal>
             <p className="max-w-2xl text-sm text-slate">
-              Use the external links below to sign in to Canvas or book placement. For forms, support
-              and policies, use the quick links—content is updated through the college’s published
-              documents rather than announcements on this page.
+              Use the link below to sign in to Canvas. For forms, support and policies, use the quick
+              links—content is updated through the college’s published documents rather than
+              announcements on this page.
             </p>
           </Reveal>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <div className="mt-12 max-w-xl">
             <Reveal delay={0.05}>
               <article className="flex h-full flex-col rounded-[1.75rem] bg-navy p-8 text-white shadow-lift">
                 <BookOpen className="h-8 w-8 text-gold" />
@@ -76,21 +76,6 @@ export default function CurrentStudentsPage() {
                 <Button href={site.canvas} external variant="coral" className="mt-8 w-fit">
                   <ExternalLink className="h-4 w-4" />
                   Log in to Canvas
-                </Button>
-              </article>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <article className="flex h-full flex-col rounded-[1.75rem] border border-mist bg-white p-8 shadow-soft">
-                <CalendarCheck className="h-8 w-8 text-royal" />
-                <h2 className="mt-6 font-display text-2xl text-navy">Placement booking</h2>
-                <p className="mt-4 flex-1 text-sm text-slate">
-                  Students in programs with workplace placement use the placement portal to view
-                  requirements and manage booking information.
-                </p>
-                <Button href={site.placement} external variant="primary" className="mt-8 w-fit">
-                  <ExternalLink className="h-4 w-4" />
-                  Open placement portal
                 </Button>
               </article>
             </Reveal>

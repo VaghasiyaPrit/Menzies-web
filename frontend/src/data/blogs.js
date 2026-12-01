@@ -85,7 +85,7 @@ export const blogs = [
       'Automotive service and repair remains a skilled trade pathway with clear progression from Certificate III through Certificate IV and Diploma qualifications.',
       'At Menzies, automotive training is delivered in a workshop environment designed to simulate real workplace conditions across mechanical and electrical streams.',
       'Students can explore packaged pathways that progress from foundational certificates into diagnostic and technology diplomas, subject to pre-requisites.',
-      'Prospective students should review campus locations, including the Macaulay Road practical workshop, and confirm current course packages with admissions.',
+      'Prospective students should review campus locations and confirm current course packages with admissions.',
     ],
   },
   {

@@ -73,9 +73,7 @@ export default function ContactPage() {
                 <h2 className="font-display text-2xl">Other locations</h2>
                 <p className="mt-3 text-sm text-white/70">
                   Perth Campus: Level 7, 251 Adelaide Terrace, Perth WA 6000
-                </p>
-                <p className="mt-2 text-sm text-white/70">
-                  Automotive Practical Workshop: 234–244 Macaulay Road, North Melbourne VIC 3051
+                  (international students only)
                 </p>
               </div>
             </div>

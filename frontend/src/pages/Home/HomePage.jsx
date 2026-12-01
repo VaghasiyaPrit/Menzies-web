@@ -1139,8 +1139,8 @@ export default function HomePage() {
                   text: 'Guidance to help you manage assessments, study load and learning goals.',
                 },
                 {
-                  title: 'Placement readiness',
-                  text: 'Clear information for placement booking and professional practice preparation.',
+                  title: 'Professional practice',
+                  text: 'Clear information to help you prepare for workplace learning and professional practice.',
                 },
                 {
                   title: 'Welfare support',

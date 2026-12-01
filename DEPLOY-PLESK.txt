@@ -1,0 +1,30 @@
+Menzies — Plesk upload (fix HTTP 500)
+=====================================
+
+1) On your PC, run:
+   powershell -File scripts\prepare-plesk-upload.ps1
+
+2) Upload the whole folder "Download Ftp" to the website root in Plesk File Manager / FTP.
+
+3) Plesk → Domains → website.menzies.vic.edu.au → Node.js:
+   - Application root:  (folder that contains app.js)
+   - Application startup file: app.js   (or server.js)
+   - Application mode: production
+   - Document root: same as application root (or httpdocs)
+   - Run "NPM install" in Plesk, then "Restart App"
+
+4) CRITICAL — delete old broken web.config on server if it contains:
+   <add name="iisnode" ...
+   ALL traffic to app.js causes HTTP 500 when Node is also enabled.
+   Replace with the web.config from this package (no iisnode, no rewrite rules).
+
+5) Environment variables in Plesk (same names as .env.example):
+   DB_SERVER, DB_USER, DB_PASSWORD, DB_NAME, DB_PORT, DB_ENCRYPT, DB_TRUST_SERVER_CERTIFICATE
+   PORT is set by Plesk — do not hard-code.
+
+6) Test after restart:
+   https://website.menzies.vic.edu.au/api/health   → JSON ok:true
+   https://website.menzies.vic.edu.au/             → homepage
+   https://website.menzies.vic.edu.au/files/term_condition/20261124144225740025.pdf → PDF
+
+If homepage is still 500: Plesk → Node.js → open "Log" and send the last error lines.
