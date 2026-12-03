@@ -21,7 +21,6 @@ export const primaryNav = [
       { label: 'Fees', path: '/students/fees' },
       { label: 'Student Support Services', path: '/students/support' },
       { label: 'Forms and Documents', path: '/students/forms' },
-      { label: 'Terms and Conditions', path: '/students/terms' },
     ],
   },
   {
@@ -66,7 +65,6 @@ export const footerNav = {
     { label: 'Fees', path: '/students/fees' },
     { label: 'Student Support', path: '/students/support' },
     { label: 'Forms & Documents', path: '/students/forms' },
-    { label: 'Policies', path: '/students/terms' },
     { label: 'Contact', path: '/contact' },
   ],
 }

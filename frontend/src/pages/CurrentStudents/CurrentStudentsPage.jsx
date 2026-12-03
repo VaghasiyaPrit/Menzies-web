@@ -1,4 +1,4 @@
-import { BookOpen, FileText, LifeBuoy, Shield, ExternalLink } from 'lucide-react'
+import { BookOpen, FileText, LifeBuoy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SEO from '../../components/common/SEO'
 import PageHero from '../../components/common/PageHero'
@@ -20,12 +20,6 @@ const quickLinks = [
     icon: LifeBuoy,
   },
   {
-    title: 'Policies & terms',
-    description: 'Attendance, assessment, fees, conduct and complaints policies.',
-    to: '/students/terms',
-    icon: Shield,
-  },
-  {
     title: 'Fees information',
     description: 'Indicative fees, price lists and payment guidance.',
     to: '/students/fees',
@@ -38,7 +32,7 @@ export default function CurrentStudentsPage() {
     <>
       <SEO
         title="Current Students"
-        description="Student hub for Menzies College: Canvas login, forms, support and policies."
+        description="Student hub for Menzies College: forms, support and policies."
         path="/current-students"
       />
 
@@ -53,35 +47,6 @@ export default function CurrentStudentsPage() {
         image="/img/site/photo-1522202176988-66273c2fd55f.jpg"
         dark={false}
       />
-
-      <section className="section-pad bg-ivory">
-        <div className="container-premium">
-          <Reveal>
-            <p className="max-w-2xl text-sm text-slate">
-              Use the link below to sign in to Canvas. For forms, support and policies, use the quick
-              links—content is updated through the college’s published documents rather than
-              announcements on this page.
-            </p>
-          </Reveal>
-
-          <div className="mt-12 max-w-xl">
-            <Reveal delay={0.05}>
-              <article className="flex h-full flex-col rounded-[1.75rem] bg-navy p-8 text-white shadow-lift">
-                <BookOpen className="h-8 w-8 text-gold" />
-                <h2 className="mt-6 font-display text-2xl">Canvas LMS</h2>
-                <p className="mt-4 flex-1 text-sm text-white/75">
-                  Access course materials, announcements from your trainers, assessments and learning
-                  activities through the Menzies Canvas site.
-                </p>
-                <Button href={site.canvas} external variant="coral" className="mt-8 w-fit">
-                  <ExternalLink className="h-4 w-4" />
-                  Log in to Canvas
-                </Button>
-              </article>
-            </Reveal>
-          </div>
-        </div>
-      </section>
 
       <section className="section-pad bg-lavender">
         <div className="container-premium">

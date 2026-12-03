@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AnimatePresence,
@@ -14,6 +14,8 @@ import {
   BookOpen,
   Briefcase,
   CalendarCheck,
+  Heart,
+  Plus,
   FileText,
   Globe2,
   HeartHandshake,
@@ -141,6 +143,200 @@ const quickAccessItems = [
   },
 ]
 
+const INTRO_ECG_PATH =
+  'M2 16 H14 L18 16 L20 8 L24 24 L28 16 H40 L44 16 L46 10 L50 22 L54 16 H70'
+
+const introEcgSoftInOut = [0.4, 0, 0.2, 1]
+const introEcgSweep = 2.35
+
+function IntroEcgIcon({ className }) {
+  const reduce = useReducedMotion()
+  const baseId = useId().replace(/:/g, '')
+  const gradId = `intro-ecg-grad-${baseId}`
+  const glowId = `intro-ecg-glow-${baseId}`
+
+  if (reduce) {
+    return (
+      <svg className={className} viewBox="0 0 72 32" fill="none" aria-hidden>
+        <path
+          d={INTRO_ECG_PATH}
+          stroke="currentColor"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )
+  }
+
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 72 32"
+      fill="none"
+      aria-hidden
+      overflow="visible"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0.08" />
+          <stop offset="32%" stopColor="currentColor" stopOpacity="0.88" />
+          <stop offset="52%" stopColor="currentColor" stopOpacity="1" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0.12" />
+        </linearGradient>
+        <filter id={glowId} x="-20%" y="-100%" width="140%" height="300%">
+          <feGaussianBlur stdDeviation="0.45" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <path
+        d={INTRO_ECG_PATH}
+        stroke="currentColor"
+        strokeOpacity="0.22"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <motion.path
+        d={INTRO_ECG_PATH}
+        stroke={`url(#${gradId})`}
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        filter={`url(#${glowId})`}
+        initial={{ pathLength: 0, opacity: 0 }}
+        animate={{
+          pathLength: [0, 1],
+          opacity: [0, 1, 1, 0],
+        }}
+        transition={{
+          pathLength: {
+            duration: introEcgSweep,
+            repeat: Infinity,
+            ease: 'linear',
+            repeatDelay: 0.28,
+          },
+          opacity: {
+            duration: introEcgSweep,
+            repeat: Infinity,
+            ease: introEcgSoftInOut,
+            times: [0, 0.06, 0.9, 1],
+            repeatDelay: 0.28,
+          },
+        }}
+      />
+    </svg>
+  )
+}
+
+function useElementHeight(ref, active) {
+  const [height, setHeight] = useState(0)
+
+  useEffect(() => {
+    if (!active || !ref.current) {
+      setHeight(0)
+      return undefined
+    }
+
+    const el = ref.current
+    const update = () => setHeight(Math.round(el.getBoundingClientRect().height))
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref, active])
+
+  return height
+}
+
+function CollegeIntroVisual({ reduce, rto, size, className = '' }) {
+  const tile =
+    '@container/tile relative flex aspect-square w-full min-h-0 items-center justify-center rounded-[1.15rem] sm:rounded-[1.35rem]'
+  const wordNavy =
+    'font-display text-[length:clamp(1.35rem,13cqi,2.2rem)] leading-none text-navy'
+  const wordGold =
+    'font-display text-[length:clamp(1.35rem,13cqi,2.2rem)] leading-none text-gold'
+  const icon = 'h-[min(40%,2.75rem)] w-[min(40%,2.75rem)] shrink-0'
+
+  const frameStyle = size
+    ? { width: size, maxWidth: '100%', aspectRatio: '1 / 1' }
+    : undefined
+
+  const frameWrap = size
+    ? 'relative w-full'
+    : 'relative mx-auto w-full max-w-[21rem] sm:max-w-[24rem]'
+
+  return (
+    <div className={`pb-6 sm:pb-7 ${frameWrap} ${className}`} style={frameStyle}>
+      <motion.div
+        className="relative aspect-square w-full rounded-[1.7rem] bg-[#ebe6de] p-2.5 shadow-[0_18px_50px_rgba(16,29,53,0.1)] sm:rounded-[1.85rem] sm:p-3"
+        initial={reduce ? false : { opacity: 0, y: 16 }}
+        whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.85, ease: premiumEase }}
+      >
+        <div className="grid w-full grid-cols-3 gap-2 sm:gap-2.5">
+          <div className={`${tile} bg-navy`}>
+            <Heart className={`${icon} fill-coral/35 text-coral`} strokeWidth={1.6} aria-hidden />
+          </div>
+          <div className={`${tile} bg-white`}>
+            <span className={wordNavy}>Care</span>
+          </div>
+          <div className={`${tile} bg-gold`}>
+            <Plus className={`${icon} text-white`} strokeWidth={2.25} aria-hidden />
+          </div>
+
+          <div className={`${tile} bg-lavender`}>
+            <BookOpen className={`${icon} text-indigo`} strokeWidth={1.65} aria-hidden />
+          </div>
+          <div className={`${tile} bg-navy px-1.5`}>
+            <IntroEcgIcon className="h-[min(36%,2.1rem)] w-full text-royal" />
+          </div>
+          <div className={`${tile} bg-white`}>
+            <span className={wordNavy}>Learn</span>
+          </div>
+
+          <div className="@container/tile relative aspect-square w-full min-h-0 overflow-hidden rounded-[1.15rem] bg-white sm:rounded-[1.35rem]">
+            <div className="flex h-full w-full flex-col items-start justify-end p-2.5 text-left sm:p-3">
+              <p className="text-[length:clamp(0.58rem,6.2cqi,0.72rem)] font-semibold uppercase tracking-[0.2em] text-royal">
+                Campuses
+              </p>
+              <p className="mt-1.5 text-[length:clamp(0.88rem,9.5cqi,1.05rem)] font-bold leading-[1.15] text-navy">
+                Melbourne
+              </p>
+              <p className="text-[length:clamp(0.88rem,9.5cqi,1.05rem)] font-bold leading-[1.15] text-navy">
+                Perth
+              </p>
+            </div>
+          </div>
+          <div className={`${tile} bg-gold`}>
+            <Users className={`${icon} text-white`} strokeWidth={1.65} aria-hidden />
+          </div>
+          <div className={`${tile} bg-navy`}>
+            <span className={wordGold}>Grow</span>
+          </div>
+        </div>
+
+        <motion.div
+          className="absolute -bottom-2.5 right-2 flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2 shadow-lift sm:-bottom-3 sm:right-3 sm:px-4 sm:py-2.5"
+          initial={reduce ? false : { opacity: 0, scale: 0.96 }}
+          whileInView={reduce ? undefined : { opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.12, ease: premiumEase }}
+        >
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-navy sm:text-sm">RTO</span>
+          <span className="font-display text-xl leading-none text-gold sm:text-2xl">{rto}</span>
+        </motion.div>
+      </motion.div>
+    </div>
+  )
+}
+
 function AnimatedHeadline({ text }) {
   const reduce = useReducedMotion()
   const words = text.split(' ')
@@ -176,7 +372,9 @@ function AnimatedHeadline({ text }) {
 
 export default function HomePage() {
   const heroRef = useRef(null)
+  const introCopyRef = useRef(null)
   const reduce = useReducedMotion()
+  const [syncIntroSize, setSyncIntroSize] = useState(false)
   const { programmes: categories, loading: programmesLoading } = useProgrammes()
   const [activeSlug, setActiveSlug] = useState(null)
   const [previewCourseId, setPreviewCourseId] = useState(null)
@@ -193,6 +391,16 @@ export default function HomePage() {
   useEffect(() => {
     document.documentElement.classList.add('lenis')
   }, [])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const update = () => setSyncIntroSize(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  const introCopyHeight = useElementHeight(introCopyRef, syncIntroSize)
 
   useEffect(() => {
     if (!activeSlug && categories.length > 0) {
@@ -368,49 +576,22 @@ export default function HomePage() {
       <section className="section-pad relative overflow-hidden bg-ivory">
         <FloatingOrb className="-right-20 top-10 h-64 w-64 bg-gold/20" duration={9} x={24} y={18} />
         <FloatingOrb className="-left-16 bottom-10 h-48 w-48 bg-royal/10" duration={11} delay={1.2} x={-18} y={14} />
-        <div className="container-premium relative grid items-center gap-14 sm:gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal>
-            <div className="relative pb-8 sm:pb-0">
-              <motion.div
-                className="overflow-hidden rounded-[1.5rem] shadow-[0_30px_80px_rgba(16,29,53,0.12)] sm:rounded-[2rem]"
-                whileHover={reduce ? undefined : { scale: 1.02, rotate: 0.4 }}
-                transition={{ duration: 0.65, ease: premiumEase }}
-              >
-                <motion.img
-                  src="/img/home/photo-1559839734-2b71ea197ec2.avif"
-                  alt="Healthcare professional mentoring a student"
-                  className="aspect-[4/5] w-full object-cover"
-                  loading="lazy"
-                  initial={reduce ? false : { scale: 1.18, filter: 'blur(6px)' }}
-                  whileInView={reduce ? undefined : { scale: 1, filter: 'blur(0px)' }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 1.4, ease: premiumEase }}
-                />
-              </motion.div>
-              <motion.div
-                className="absolute -bottom-5 left-3 right-3 max-w-none sm:left-auto sm:-right-4 sm:max-w-xs md:right-[-1.5rem]"
-                initial={reduce ? false : { opacity: 0, y: 24, scale: 0.94 }}
-                whileInView={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.65, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <motion.div
-                  className="rounded-2xl bg-navy p-4 text-white shadow-lift sm:rounded-3xl sm:p-6"
-                  animate={reduce ? undefined : { y: [0, -8, 0] }}
-                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <p className="font-display text-2xl text-gold sm:text-3xl">RTO {site.rto}</p>
-                  <p className="mt-1.5 text-sm text-white/70 sm:mt-2">CRICOS {site.cricos}</p>
-                </motion.div>
-              </motion.div>
-            </div>
+        <div className="container-premium relative grid items-center gap-12 sm:gap-14 lg:grid-cols-2 lg:gap-16 xl:gap-20">
+          <Reveal className="flex justify-center lg:justify-start">
+            <CollegeIntroVisual
+              reduce={reduce}
+              rto={site.rto}
+              size={syncIntroSize && introCopyHeight > 0 ? introCopyHeight : undefined}
+              className="w-full"
+            />
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="eyebrow">College Introduction</p>
-            <h2 className="display-title mt-4 text-balance">
-              Learn today for a stronger tomorrow.
-            </h2>
-            <div className="prose-premium mt-6 space-y-4">
+            <div ref={introCopyRef}>
+              <p className="eyebrow">College Introduction</p>
+              <h2 className="display-title mt-4 text-balance">
+                Learn today for a stronger tomorrow.
+              </h2>
+              <div className="prose-premium mt-6 space-y-4">
               <motion.p
                 initial={reduce ? false : { opacity: 0, y: 16 }}
                 whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
@@ -443,6 +624,7 @@ export default function HomePage() {
                 Welcome to Menzies
               </Button>
             </motion.div>
+            </div>
           </Reveal>
         </div>
       </section>

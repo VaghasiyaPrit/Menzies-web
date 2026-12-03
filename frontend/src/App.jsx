@@ -12,7 +12,6 @@ const InternationalStudentsPage = lazy(() => import('./pages/Students/Internatio
 const FeesPage = lazy(() => import('./pages/Students/FeesPage'))
 const SupportPage = lazy(() => import('./pages/Students/SupportPage'))
 const FormsPage = lazy(() => import('./pages/Students/FormsPage'))
-const TermsPage = lazy(() => import('./pages/Students/TermsPage'))
 const CurrentStudentsPage = lazy(() => import('./pages/CurrentStudents/CurrentStudentsPage'))
 const WelcomePage = lazy(() => import('./pages/About/WelcomePage'))
 const WhyChoosePage = lazy(() => import('./pages/About/WhyChoosePage'))
@@ -56,7 +55,6 @@ export default function App() {
             <Route path="students/fees" element={<FeesPage />} />
             <Route path="students/support" element={<SupportPage />} />
             <Route path="students/forms" element={<FormsPage />} />
-            <Route path="students/terms" element={<TermsPage />} />
             <Route path="current-students" element={<CurrentStudentsPage />} />
             <Route path="about/welcome" element={<WelcomePage />} />
             <Route path="about/why-choose" element={<WhyChoosePage />} />

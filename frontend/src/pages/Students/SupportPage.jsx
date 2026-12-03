@@ -121,9 +121,6 @@ export default function SupportPage() {
               <Button to="/students/forms" variant="coral">
                 Forms & documents
               </Button>
-              <Button to="/students/terms" variant="ghost">
-                Policies
-              </Button>
               <Button to="/current-students" variant="ghost">
                 Student hub
               </Button>

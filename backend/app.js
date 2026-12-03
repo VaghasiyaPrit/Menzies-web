@@ -1,4 +1,4 @@
-import dotenv from 'dotenv'
+import './src/config/loadEnv.js'
 import express from 'express'
 import cors from 'cors'
 import fs from 'fs'
@@ -17,10 +17,6 @@ import educationAgentsRoutes from './src/routes/educationAgents.js'
 import feesRoutes from './src/routes/fees.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const envFile = ['.env', 'env']
-  .map((name) => path.join(__dirname, name))
-  .find((filePath) => fs.existsSync(filePath))
-if (envFile) dotenv.config({ path: envFile })
 
 // No manual copy needed: upload frontend/dist next to backend/
 // Optional: backend/public if you use prepare:upload
@@ -34,6 +30,7 @@ const frontendDist =
 const hasFrontendBuild = Boolean(frontendDist)
 
 const app = express()
+app.set('trust proxy', 1)
 const PORT = process.env.PORT || 5000
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*'
 
@@ -116,6 +113,15 @@ async function start() {
     console.log('Database connection ready.')
   } else {
     console.warn('Starting without database. API data routes will fail until DB is reachable.')
+  }
+
+  const smtpUser = process.env.SMTP_USER?.trim()
+  if (smtpUser && process.env.SMTP_PASS?.trim()) {
+    console.log(`Contact notification mail configured (SMTP user: ${smtpUser}).`)
+  } else {
+    console.warn(
+      'SMTP_USER or SMTP_PASS missing — contact form saves enquiries but notification email will fail.',
+    )
   }
 }
 

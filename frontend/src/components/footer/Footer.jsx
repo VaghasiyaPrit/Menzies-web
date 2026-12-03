@@ -91,12 +91,6 @@ export default function Footer() {
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 text-xs text-white/45 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {site.legalName}. All rights reserved.</p>
           <div className="flex flex-wrap gap-4">
-            <Link to="/students/terms" className="hover:text-white">
-              Policies
-            </Link>
-            <Link to="/students/terms" className="hover:text-white">
-              Privacy
-            </Link>
             <Link to="/contact" className="hover:text-white">
               Contact
             </Link>

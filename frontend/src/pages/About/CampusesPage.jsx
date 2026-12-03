@@ -33,12 +33,14 @@ export default function CampusesPage() {
                   index % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''
                 }`}
               >
-                <div className="overflow-hidden rounded-[2rem]">
-                  <img
-                    src={campus.image}
-                    alt={campus.name}
-                    className="aspect-[5/4] w-full object-cover"
+                <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[2rem] border border-mist bg-slate/5 shadow-sm">
+                  <iframe
+                    title={`${campus.name} location map`}
+                    src={campus.mapEmbed}
+                    className="absolute inset-0 h-full w-full border-0"
                     loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
                   />
                 </div>
                 <div>
@@ -57,15 +59,7 @@ export default function CampusesPage() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-6 overflow-hidden rounded-2xl border border-mist">
-                    <iframe
-                      title={`${campus.name} map`}
-                      src={campus.mapEmbed}
-                      className="h-56 w-full"
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
-                  </div>
+                 
                 </div>
               </article>
             </Reveal>

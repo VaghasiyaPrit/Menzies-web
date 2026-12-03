@@ -131,7 +131,16 @@ export async function submitEnquiry(payload) {
   const response = await fetch(`${API_BASE}/api/enquiry`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      email: payload.email,
+      phone: payload.phone,
+      courseInterest: payload.courseInterest,
+      citizenship: payload.citizenship,
+      message: payload.message,
+      privacyConsent: payload.privacyConsent === true,
+    }),
   })
 
   if (!response.ok) {

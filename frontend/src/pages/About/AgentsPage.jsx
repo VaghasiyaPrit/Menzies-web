@@ -45,10 +45,15 @@ export default function AgentsPage() {
       const result = await submitAgentEnquiry(form)
       setStatus({ type: 'success', message: result.message })
       setForm(initial)
-    } catch {
+    } catch (err) {
+      const networkFailed =
+        err?.name === 'TypeError' || /failed to fetch|networkerror/i.test(String(err?.message))
       setStatus({
         type: 'info',
-        message: `Form validated. The API endpoint is not connected yet. Please email ${site.email} with your agency enquiry.`,
+        message: networkFailed
+          ? `Could not reach the enquiry server. Please email ${site.email} or call ${site.phone}.`
+          : err?.message ||
+            `We could not submit your agency enquiry. Please email ${site.email} or call ${site.phone}.`,
       })
     } finally {
       setSubmitting(false)

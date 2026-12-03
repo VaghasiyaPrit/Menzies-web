@@ -55,10 +55,15 @@ export default function ContactForm() {
       const result = await submitEnquiry(form)
       setStatus({ type: 'success', message: result.message })
       setForm(initial)
-    } catch {
+    } catch (err) {
+      const networkFailed =
+        err?.name === 'TypeError' || /failed to fetch|networkerror/i.test(String(err?.message))
       setStatus({
         type: 'info',
-        message: `Your details were validated, but the enquiry API is not connected yet. Please email ${site.email} or call ${site.phone}.`,
+        message: networkFailed
+          ? `Could not reach the enquiry server. Please email ${site.email} or call ${site.phone}.`
+          : err?.message ||
+            `We could not send your enquiry. Please email ${site.email} or call ${site.phone}.`,
       })
     } finally {
       setSubmitting(false)
