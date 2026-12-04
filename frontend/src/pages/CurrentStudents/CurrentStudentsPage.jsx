@@ -48,7 +48,7 @@ export default function CurrentStudentsPage() {
         dark={false}
       />
 
-      <section className="section-pad bg-lavender">
+      <section className="section-pad bg-ivory">
         <div className="container-premium">
           <Reveal>
             <p className="eyebrow">Quick links</p>
@@ -74,7 +74,7 @@ export default function CurrentStudentsPage() {
         </div>
       </section>
 
-      <section className="section-pad bg-ivory">
+      <section className="section-pad bg-lavender">
         <div className="container-premium text-center">
           <Reveal>
             <h2 className="display-title">Need help?</h2>

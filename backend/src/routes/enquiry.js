@@ -73,7 +73,7 @@ export async function createContactEnquiry(req, res) {
 
     return res.status(201).json({
       success: true,
-      message: 'Enquiry received',
+      message: 'Enquiry Submitted Successfully!',
       id,
       data: row || null,
     })

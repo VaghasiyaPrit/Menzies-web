@@ -792,7 +792,7 @@ export default function HomePage() {
 
             {/* Right — warm ivory courses panel */}
             <Reveal delay={0.1}>
-              <div className="relative flex h-[min(62svh,460px)] flex-col overflow-hidden rounded-[1.25rem] border border-gold/25 bg-gradient-to-br from-[#fffaf4] via-[#fff7f0] to-[#f3efe8] shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:h-[520px] sm:rounded-[1.75rem] md:h-[560px] lg:h-[600px]">
+              <div className="relative flex flex-col overflow-hidden rounded-[1.25rem] border border-gold/25 bg-gradient-to-br from-[#fffaf4] via-[#fff7f0] to-[#f3efe8] shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:rounded-[1.75rem]">
                 <AnimatePresence mode="wait">
                   {activeProgramme?.image && (
                     <motion.div
@@ -813,7 +813,7 @@ export default function HomePage() {
                   )}
                 </AnimatePresence>
 
-                <div className="relative z-10 flex min-h-0 flex-1 flex-col p-3.5 sm:p-5 md:p-7 lg:p-8">
+                <div className="relative z-10 flex flex-col p-3.5 sm:p-5 md:p-7 lg:p-8">
                   <div className="mb-3 flex shrink-0 items-start justify-between gap-2 border-b border-[#e8dccf] pb-3 sm:mb-5 sm:gap-4 sm:pb-5">
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#0b6e6f] sm:text-[11px]">
@@ -848,10 +848,7 @@ export default function HomePage() {
                     </motion.div>
                   </div>
 
-                  <div
-                    data-lenis-prevent
-                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pr-0.5 [-ms-overflow-style:none] [scrollbar-width:thin] [scrollbar-color:rgba(11,110,111,0.4)_transparent] sm:pr-1"
-                  >
+                  <div>
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={activeSlug || 'empty'}

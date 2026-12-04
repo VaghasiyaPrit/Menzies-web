@@ -67,11 +67,15 @@ export default function BlogsPage() {
             </div>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-12 flex flex-wrap gap-6">
             {results.map((blog, index) => (
-              <Reveal key={blog.id} delay={index * 0.04}>
-                <article className="overflow-hidden rounded-[1.5rem] border border-mist bg-white shadow-soft">
-                  <Link to={`/blogs/${blog.slug}`}>
+              <Reveal
+                key={blog.id}
+                delay={index * 0.04}
+                className="flex w-full md:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]"
+              >
+                <article className="flex h-full w-full flex-col overflow-hidden rounded-[1.5rem] border border-mist bg-white shadow-soft">
+                  <Link to={`/blogs/${blog.slug}`} className="flex h-full w-full flex-col">
                     <img
                       src={blog.image}
                       alt={blog.title}

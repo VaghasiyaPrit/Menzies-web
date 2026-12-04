@@ -232,16 +232,16 @@ function buildContactUsHtml({ name, email, phone, course, citizenship, msg }) {
       <td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 8px 40px rgba(15,23,41,0.07);">
           <tr>
-            <td style="background:#1a365d;padding:18px 28px 16px;border-bottom:3px solid #c45c4a;">
+            <td align="center" style="background:#101d35;padding:18px 28px 16px;border-bottom:3px solid #c45c4a;text-align:center;">
               <img
                 src="https://menzies.vic.edu.au/img/cropped-MENZIES-LOGO-04-1-240x80.png"
                 alt="Menzies College"
                 width="168"
                 height="56"
-                style="display:block;border:0;outline:none;max-width:168px;height:auto;margin:0 0 10px;"
+                style="display:block;border:0;outline:none;max-width:168px;height:auto;margin:0 auto 10px;"
               />
-              <p style="margin:0 0 4px;font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#94b8d9;">Website contact form</p>
-              <h1 style="margin:0;font-size:20px;font-weight:700;line-height:1.2;color:#ffffff;">New enquiry received</h1>
+              <p style="margin:0 0 4px;font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#94b8d9;text-align:center;">Website contact form</p>
+              <h1 style="margin:0;font-size:20px;font-weight:700;line-height:1.2;color:#ffffff;text-align:center;">New enquiry received</h1>
             </td>
           </tr>
           <tr>
@@ -269,7 +269,7 @@ function buildContactUsHtml({ name, email, phone, course, citizenship, msg }) {
                 <tr>
                   <td style="padding:20px 0 0;">
                     <p style="margin:0;font-size:12px;line-height:1.6;color:#94a3b8;text-align:center;">
-                      Automated notification &mdash; Menzies College website contact form<br />
+                      New Contact Us Enquiry &ndash; Menzies College Website<br />
                       <span style="color:#cbd5e1;">Please do not forward this email externally without reviewing personal data.</span>
                     </p>
                   </td>
