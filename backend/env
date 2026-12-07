@@ -16,6 +16,8 @@ SMTP_HOST=smtp.office365.com
 SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_TIMEOUT=30000
-# If SMTP login fails on M365, try Direct Send to deliver mail inside Outlook (To: info@).
+# Send mail via Microsoft Graph (app password) — not SMTP. Set AZURE_CLIENT_ID in `.env`.
+CONTACT_MAIL_VIA_GRAPH_ROPC=true
+CONTACT_MAIL_SMTP_FALLBACK=true
 SMTP_DIRECT_SEND_FALLBACK=true
 AZURE_TENANT_ID=954c5836-1301-4e6d-985b-415dcc7401f2

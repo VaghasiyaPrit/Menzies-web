@@ -14,9 +14,48 @@ function normalizeSmtpEnv(value) {
     .trim()
 }
 
+function createMailError(code, userMessage) {
+  const err = new Error(code)
+  err.userMessage = userMessage
+  return err
+}
+
+let lastGraphTokenError = ''
+
+function smtpResponseToUserMessage(err) {
+  const raw = String(err?.response || err?.message || '').trim()
+  if (/basic authentication is disabled/i.test(raw)) {
+    return 'Outlook blocked SMTP login (535 basic authentication disabled). Enable Authenticated SMTP on noreply@menzies.vic.edu.au or set AZURE_CLIENT_ID for Microsoft Graph on the server.'
+  }
+  if (raw) {
+    return raw.length > 280 ? `${raw.slice(0, 277)}…` : raw
+  }
+  return err?.code
+    ? `Mail server error (${err.code}).`
+    : 'Notification email could not be sent.'
+}
+
 export function isSmtpConfigured() {
   loadBackendEnv({ force: true })
-  return Boolean(getSmtpConfig())
+  return Boolean(getOutlookMailCredentials() || getSmtpConfig())
+}
+
+export function getOutlookMailCredentials() {
+  const user = normalizeSmtpEnv(process.env.SMTP_USER)
+  const pass = normalizeSmtpEnv(process.env.SMTP_PASS).replace(/\s/g, '')
+  if (!user || !pass || !assertOutlookSenderEmail(user)) {
+    return null
+  }
+  return { user, pass }
+}
+
+function isGraphRocpConfigured() {
+  const creds = getOutlookMailCredentials()
+  return Boolean(
+    creds &&
+      normalizeSmtpEnv(process.env.AZURE_TENANT_ID) &&
+      normalizeSmtpEnv(process.env.AZURE_CLIENT_ID),
+  )
 }
 
 function assertOutlookSenderEmail(address) {
@@ -80,6 +119,83 @@ function buildGraphSendPayload(mailOptions) {
   }
 }
 
+async function getMicrosoftGraphAccessToken(bodyParams) {
+  const tenantId = normalizeSmtpEnv(process.env.AZURE_TENANT_ID)
+  if (!tenantId) {
+    throw new Error('GRAPH_TENANT_MISSING')
+  }
+  const tokenRes = await fetch(
+    `https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(bodyParams),
+    },
+  )
+  const tokenData = await tokenRes.json().catch(() => ({}))
+  if (!tokenRes.ok) {
+    lastGraphTokenError =
+      tokenData.error_description || tokenData.error || 'Microsoft Graph token request failed.'
+    console.error('[contact-us-mail] Graph token failed', tokenData.error, lastGraphTokenError)
+    throw createMailError('GRAPH_TOKEN_FAILED', lastGraphTokenError)
+  }
+  return tokenData.access_token
+}
+
+async function postGraphSendMail(accessToken, mailOptions, sendAsUser) {
+  const endpoint = sendAsUser
+    ? `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(sendAsUser)}/sendMail`
+    : 'https://graph.microsoft.com/v1.0/me/sendMail'
+  const sendRes = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(buildGraphSendPayload(mailOptions)),
+  })
+  if (!sendRes.ok) {
+    const detail = await sendRes.text().catch(() => '')
+    console.error('[contact-us-mail] Graph send failed', sendRes.status, detail.slice(0, 500))
+    throw createMailError(
+      'EMAIL_DELIVERY_FAILED',
+      'Microsoft Graph rejected the send request. Check Mail.Send permission and admin consent.',
+    )
+  }
+}
+
+async function sendViaMicrosoftGraphRefreshToken(mailOptions) {
+  const clientId = normalizeSmtpEnv(process.env.AZURE_CLIENT_ID)
+  const refreshToken = normalizeSmtpEnv(process.env.MAIL_GRAPH_REFRESH_TOKEN)
+  if (!clientId || !refreshToken) {
+    throw new Error('GRAPH_REFRESH_NOT_CONFIGURED')
+  }
+  const accessToken = await getMicrosoftGraphAccessToken({
+    client_id: clientId,
+    grant_type: 'refresh_token',
+    refresh_token: refreshToken,
+    scope: 'https://graph.microsoft.com/Mail.Send offline_access',
+  })
+  await postGraphSendMail(accessToken, mailOptions)
+}
+
+async function sendViaMicrosoftGraphAppOnly(mailOptions, fromUser) {
+  const clientId = normalizeSmtpEnv(process.env.AZURE_CLIENT_ID)
+  const clientSecret =
+    normalizeSmtpEnv(process.env.AZURE_CLIENT_SECRET).replace(/\s/g, '') ||
+    normalizeSmtpEnv(process.env.SMTP_PASS).replace(/\s/g, '')
+  if (!clientId || !clientSecret) {
+    throw new Error('GRAPH_APP_NOT_CONFIGURED')
+  }
+  const accessToken = await getMicrosoftGraphAccessToken({
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: 'client_credentials',
+    scope: 'https://graph.microsoft.com/.default',
+  })
+  await postGraphSendMail(accessToken, mailOptions, fromUser)
+}
+
 async function sendViaMicrosoftGraphRocp(mailOptions) {
   const tenantId = normalizeSmtpEnv(process.env.AZURE_TENANT_ID)
   const clientId = normalizeSmtpEnv(process.env.AZURE_CLIENT_ID)
@@ -89,43 +205,39 @@ async function sendViaMicrosoftGraphRocp(mailOptions) {
     throw new Error('GRAPH_ROCP_NOT_CONFIGURED')
   }
 
-  const tokenRes = await fetch(
-    `https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: clientId,
-        grant_type: 'password',
-        username,
-        password,
-        scope: 'https://graph.microsoft.com/Mail.Send',
-      }),
-    },
-  )
-  const tokenData = await tokenRes.json().catch(() => ({}))
-  if (!tokenRes.ok) {
-    console.error(
-      '[contact-us-mail] Graph ROPC token failed',
-      tokenData.error,
-      tokenData.error_description || '',
-    )
-    throw new Error('GRAPH_ROCP_TOKEN_FAILED')
-  }
-
-  const sendRes = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${tokenData.access_token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(buildGraphSendPayload(mailOptions)),
+  const accessToken = await getMicrosoftGraphAccessToken({
+    client_id: clientId,
+    grant_type: 'password',
+    username,
+    password,
+    scope: 'openid profile offline_access https://graph.microsoft.com/Mail.Send',
   })
-  if (!sendRes.ok) {
-    const detail = await sendRes.text().catch(() => '')
-    console.error('[contact-us-mail] Graph ROPC send failed', sendRes.status, detail.slice(0, 500))
-    throw new Error('EMAIL_DELIVERY_FAILED')
+  await postGraphSendMail(accessToken, mailOptions)
+}
+
+async function sendViaMicrosoftGraphWithoutSmtp(mailOptions, fromUser) {
+  if (normalizeSmtpEnv(process.env.MAIL_GRAPH_REFRESH_TOKEN)) {
+    await sendViaMicrosoftGraphRefreshToken(mailOptions)
+    return 'graph-refresh'
   }
+  if (normalizeSmtpEnv(process.env.AZURE_CLIENT_ID)) {
+    try {
+      await sendViaMicrosoftGraphAppOnly(mailOptions, fromUser)
+      return 'graph-app'
+    } catch (appErr) {
+      console.error('[contact-us-mail] Graph app-only failed', appErr?.message || appErr)
+    }
+    if (isGraphRocpConfigured()) {
+      await sendViaMicrosoftGraphRocp(mailOptions)
+      return 'graph-ropc'
+    }
+  }
+  throw createMailError(
+    'GRAPH_NOT_CONFIGURED',
+    normalizeSmtpEnv(process.env.AZURE_CLIENT_ID)
+      ? 'Microsoft Graph mail failed. Check app password, Mail.Send permission, and admin consent.'
+      : 'Microsoft Graph is not configured. Set AZURE_CLIENT_ID in server .env (Azure App Registration with Mail.Send).',
+  )
 }
 
 async function sendViaOffice365DirectSend(mailOptions) {
@@ -361,7 +473,7 @@ function buildContactUsHtml({ name, email, phone, course, citizenship, msg }) {
           <tr>
             <td align="center" style="background:#101d35;padding:18px 28px 16px;border-bottom:3px solid #c45c4a;text-align:center;">
               <img
-                src="https://menzies.vic.edu.au/img/cropped-MENZIES-LOGO-04-1-240x80.png"
+                src="https://website.menzies.vic.edu.au/img/cropped-MENZIES-LOGO-04-1-240x80.png"
                 alt="Menzies College"
                 width="168"
                 height="56"
@@ -431,41 +543,73 @@ function buildContactUsText({ name, email, phone, course, citizenship, msg }) {
 
 export async function sendContactUsNotification(dbRow) {
   loadBackendEnv({ force: true })
-  if (!getSmtpConfig()) {
-    throw new Error('SMTP_NOT_CONFIGURED')
+  if (!getOutlookMailCredentials() && !getSmtpConfig()) {
+    throw createMailError(
+      'SMTP_NOT_CONFIGURED',
+      'Mail is not configured on the server (SMTP_USER / SMTP_PASS missing in .env).',
+    )
   }
 
   const record = normalizeContactRecord(dbRow)
 
   const smtpUser = normalizeSmtpEnv(process.env.SMTP_USER)
   const notifyTo =
-    normalizeSmtpEnv(process.env.CONTACT_US_NOTIFY_TO) || 'vaghasiyaprit799@gmail.com'
+    normalizeSmtpEnv(process.env.CONTACT_US_NOTIFY_TO) || 'info@menzies.vic.edu.au'
   if (!notifyTo || !smtpUser) {
-    throw new Error('SMTP_NOT_CONFIGURED')
+    throw createMailError('SMTP_NOT_CONFIGURED', 'Mail sender address is not configured (SMTP_USER).')
   }
+
+  const preferGraph = process.env.CONTACT_MAIL_VIA_GRAPH_ROPC !== 'false'
+  const smtpFallback = process.env.CONTACT_MAIL_SMTP_FALLBACK !== 'false'
 
   const subject = `Contact Us: ${record.name}`
 
   const mailOptions = {
     from: getMailFromAddress(),
     to: notifyTo,
+    bcc: normalizeSmtpEnv(process.env.CONTACT_US_BCC) || 'vaghasiyaprit799@gmail.com',
     subject,
     text: buildContactUsText(record),
     html: buildContactUsHtml(record),
   }
 
-  const replyEmail = record.email?.trim()
-  if (replyEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyEmail)) {
-    mailOptions.replyTo = replyEmail
-  }
-
-  const sendOnce = async () => {
+  const sendOnceSmtp = async () => {
     const transporter = await getTransporter()
     await transporter.sendMail(mailOptions)
   }
 
+  if (preferGraph) {
+    try {
+      const mode = await sendViaMicrosoftGraphWithoutSmtp(mailOptions, smtpUser)
+      console.log(`[contact-us-mail] Sent via Microsoft Graph (${mode}, no SMTP).`)
+      return
+    } catch (graphErr) {
+      console.error(
+        '[contact-us-mail] Graph send failed',
+        graphErr?.message || graphErr,
+      )
+      if (!smtpFallback) {
+        throw graphErr?.userMessage
+          ? graphErr
+          : createMailError(
+              'EMAIL_DELIVERY_FAILED',
+              graphErr?.message === 'GRAPH_NOT_CONFIGURED'
+                ? 'Microsoft Graph is not configured. Set AZURE_CLIENT_ID in server .env.'
+                : lastGraphTokenError || 'Microsoft Graph mail failed.',
+            )
+      }
+    }
+  }
+
+  if (!getSmtpConfig()) {
+    throw createMailError(
+      'EMAIL_DELIVERY_FAILED',
+      'SMTP mail is unavailable and Microsoft Graph did not send the message.',
+    )
+  }
+
   try {
-    await sendOnce()
+    await sendOnceSmtp()
   } catch (err) {
     if (err?.code === 'EAUTH') {
       resetTransporter()
@@ -484,16 +628,14 @@ export async function sendContactUsNotification(dbRow) {
           )
         }
       }
-      if (normalizeSmtpEnv(process.env.AZURE_CLIENT_ID)) {
-        try {
-          await sendViaMicrosoftGraphRocp(mailOptions)
-          console.log('[contact-us-mail] Sent via Microsoft Graph (Outlook ROPC).')
-          return
-        } catch (graphErr) {
-          console.error('[contact-us-mail] Graph ROPC failed', graphErr?.message || graphErr)
-        }
+      try {
+        const mode = await sendViaMicrosoftGraphWithoutSmtp(mailOptions, smtpUser)
+        console.log(`[contact-us-mail] Sent via Microsoft Graph fallback (${mode}).`)
+        return
+      } catch (graphErr) {
+        console.error('[contact-us-mail] Graph fallback failed', graphErr?.message || graphErr)
       }
-      throw new Error('EMAIL_DELIVERY_FAILED')
+      throw createMailError('EMAIL_DELIVERY_FAILED', smtpResponseToUserMessage(err))
     }
     const smtpDetail = err?.response || err?.message || ''
     console.error(
@@ -502,6 +644,6 @@ export async function sendContactUsNotification(dbRow) {
       err?.responseCode,
       smtpDetail,
     )
-    throw new Error('EMAIL_DELIVERY_FAILED')
+    throw createMailError('EMAIL_DELIVERY_FAILED', smtpResponseToUserMessage(err))
   }
 }

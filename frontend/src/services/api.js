@@ -127,28 +127,30 @@ export async function fetchFees() {
   })
 }
 
-export async function submitEnquiry(payload) {
+export async function submitEnquiry(form) {
   const response = await fetch(`${API_BASE}/api/enquiry`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      firstName: payload.firstName,
-      lastName: payload.lastName,
-      email: payload.email,
-      phone: payload.phone,
-      courseInterest: payload.courseInterest,
-      citizenship: payload.citizenship,
-      message: payload.message,
-      privacyConsent: payload.privacyConsent === true,
+      firstName: form.firstName,
+      lastName: form.lastName,
+      email: form.email,
+      phone: form.phone,
+      courseInterest: form.courseInterest,
+      citizenship: form.citizenship,
+      message: form.message,
+      privacyConsent: form.privacyConsent === true,
     }),
   })
 
+  const data = await response.json().catch(() => ({}))
+
   if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    throw new Error(error.message || 'Unable to submit enquiry right now.')
+    const detail = data.emailError ? ` ${data.emailError}` : ''
+    throw new Error((data.message || 'Unable to submit enquiry right now.') + detail)
   }
 
-  return response.json()
+  return data
 }
 
 export async function submitAgentEnquiry(payload) {

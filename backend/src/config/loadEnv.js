@@ -6,7 +6,8 @@ import { fileURLToPath } from 'url'
 const __backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 const NON_SECRET_FILE = 'env'
-const SECRET_FILES = ['.env', 'secrets.env']
+// `.env` loads last so local Menzies mail settings win over legacy `secrets.env`.
+const SECRET_FILES = ['secrets.env', '.env']
 
 function loadFile(filePath, override) {
   if (!fs.existsSync(filePath)) return false

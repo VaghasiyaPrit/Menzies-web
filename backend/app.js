@@ -6,6 +6,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import { ensureDB } from './src/config/db.js'
 import healthRoutes from './src/routes/health.js'
+import contactMailDebugRoutes from './src/routes/contactMailDebug.js'
 import enquiryRoutes, { createAgentEnquiry } from './src/routes/enquiry.js'
 import programmesRoutes from './src/routes/programmes.js'
 import coursesRoutes from './src/routes/courses.js'
@@ -61,6 +62,7 @@ app.get('/api', (_req, res) => {
 })
 
 app.use('/api/health', healthRoutes)
+app.use('/api/debug/contact-mail', contactMailDebugRoutes)
 app.use('/api/programmes', programmesRoutes)
 app.use('/api/courses', coursesRoutes)
 app.use('/api/all-courses', allCoursesRoutes)
@@ -116,11 +118,18 @@ async function start() {
   }
 
   const smtpUser = process.env.SMTP_USER?.trim()
-  if (smtpUser && process.env.SMTP_PASS?.trim()) {
+  const graphReady =
+    smtpUser &&
+    process.env.AZURE_TENANT_ID?.trim() &&
+    (process.env.MAIL_GRAPH_REFRESH_TOKEN?.trim() ||
+      (process.env.AZURE_CLIENT_ID?.trim() && process.env.SMTP_PASS?.trim()))
+  if (graphReady && process.env.CONTACT_MAIL_VIA_GRAPH_ROPC !== 'false') {
+    console.log(`Contact notification mail configured (Microsoft Graph / Outlook, from: ${smtpUser}).`)
+  } else if (smtpUser && process.env.SMTP_PASS?.trim()) {
     console.log(`Contact notification mail configured (Outlook SMTP: ${smtpUser}).`)
   } else {
     console.warn(
-      'SMTP_USER or SMTP_PASS missing — contact form saves enquiries but notification email will fail.',
+      'Mail not configured — set SMTP_USER, SMTP_PASS, and AZURE_CLIENT_ID (Graph) or enable SMTP on mailbox.',
     )
   }
 }

@@ -53,8 +53,22 @@ export default function ContactForm() {
     setSubmitting(true)
     try {
       const result = await submitEnquiry(form)
-      setStatus({ type: 'success', message: result.message })
-      setForm(initial)
+      const base = result.message || 'Enquiry saved successfully.'
+      if (result.emailNotificationSent === true) {
+        setStatus({
+          type: 'success',
+          message: `${base} ${result.emailMessage || 'Notification email sent.'}`,
+        })
+        setForm(initial)
+      } else if (result.emailStatus === 'failed' && result.emailError) {
+        setStatus({
+          type: 'error',
+          message: `${base} Notification email failed: ${result.emailError}`,
+        })
+      } else {
+        setStatus({ type: 'success', message: base })
+        setForm(initial)
+      }
     } catch (err) {
       const networkFailed =
         err?.name === 'TypeError' || /failed to fetch|networkerror/i.test(String(err?.message))
@@ -221,7 +235,15 @@ export default function ContactForm() {
       </Button>
 
       {status && (
-        <p className={`mt-4 text-sm ${status.type === 'success' ? 'text-royal' : 'text-slate'}`}>
+        <p
+          className={`mt-4 text-sm ${
+            status.type === 'success'
+              ? 'text-royal'
+              : status.type === 'error'
+                ? 'text-coral'
+                : 'text-slate'
+          }`}
+        >
           {status.message}
         </p>
       )}

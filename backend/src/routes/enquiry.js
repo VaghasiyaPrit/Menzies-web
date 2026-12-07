@@ -49,14 +49,30 @@ export async function createContactEnquiry(req, res) {
 
     try {
       await sendContactUsNotification(row)
+      return res.status(201).json({
+        success: true,
+        message: 'Enquiry saved successfully.',
+        id,
+        data: row || null,
+        emailNotificationSent: true,
+        emailStatus: 'sent',
+        emailMessage: 'Notification email sent.',
+      })
     } catch (mailErr) {
       const reason = mailErr?.message || 'EMAIL_DELIVERY_FAILED'
-      console.error('[enquiry] mail failed', reason)
+      const emailError =
+        mailErr?.userMessage ||
+        mailErr?.message ||
+        'Notification email could not be sent.'
+      console.error('[enquiry] mail failed', reason, emailError)
       if (reason === 'MISSING_CONTACT_RECORD' || reason === 'MISSING_CONTACT_ID') {
         return res.status(500).json({
           success: false,
           message: 'Enquiry was saved but contact record could not be loaded for email.',
           id,
+          emailNotificationSent: false,
+          emailStatus: 'failed',
+          emailError,
         })
       }
       if (reason === 'SMTP_NOT_CONFIGURED') {
@@ -64,28 +80,16 @@ export async function createContactEnquiry(req, res) {
           '[enquiry] Set SMTP_USER and SMTP_PASS in httpdocs/.env or Plesk Environment Variables, then restart the app.',
         )
       }
-      if (reason === 'EMAIL_DELIVERY_FAILED' || reason === 'SMTP_NOT_CONFIGURED') {
-        return res.status(201).json({
-          success: true,
-          message: 'Enquiry Submitted Successfully!',
-          id,
-          data: row || null,
-          emailNotificationSent: false,
-        })
-      }
-      return res.status(500).json({
-        success: false,
-        message: 'Enquiry was saved but notification email could not be sent.',
+      return res.status(201).json({
+        success: true,
+        message: 'Enquiry saved successfully.',
         id,
+        data: row || null,
+        emailNotificationSent: false,
+        emailStatus: 'failed',
+        emailError,
       })
     }
-
-    return res.status(201).json({
-      success: true,
-      message: 'Enquiry Submitted Successfully!',
-      id,
-      data: row || null,
-    })
   } catch (error) {
     console.error('[enquiry]', error)
     return res.status(500).json({
