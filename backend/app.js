@@ -117,7 +117,7 @@ async function start() {
 
   const smtpUser = process.env.SMTP_USER?.trim()
   if (smtpUser && process.env.SMTP_PASS?.trim()) {
-    console.log(`Contact notification mail configured (SMTP user: ${smtpUser}).`)
+    console.log(`Contact notification mail configured (Outlook SMTP: ${smtpUser}).`)
   } else {
     console.warn(
       'SMTP_USER or SMTP_PASS missing — contact form saves enquiries but notification email will fail.',

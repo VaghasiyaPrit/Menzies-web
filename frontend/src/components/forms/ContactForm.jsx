@@ -74,7 +74,24 @@ export default function ContactForm() {
     'w-full rounded-xl border border-mist bg-white px-4 py-3 text-navy outline-none transition focus:border-royal focus:ring-2 focus:ring-royal/15'
 
   return (
-    <form onSubmit={onSubmit} className="rounded-[1.75rem] border border-mist bg-white p-6 shadow-soft md:p-8" noValidate>
+    <form
+      onSubmit={onSubmit}
+      className="relative overflow-hidden rounded-[1.75rem] border border-mist bg-white p-6 shadow-soft md:p-8"
+      noValidate
+      aria-busy={submitting}
+    >
+      {submitting && (
+        <div
+          className="absolute inset-0 z-20 flex items-center justify-center bg-white/75"
+          role="status"
+          aria-label="Sending your enquiry"
+        >
+          <div
+            className="h-10 w-10 animate-spin rounded-full border-[3px] border-mist border-t-royal"
+            aria-hidden
+          />
+        </div>
+      )}
       <h2 className="font-display text-3xl text-navy">Enquiry form</h2>
       <p className="mt-2 text-sm text-slate">
         Ask about a course, application process or campus visit. We respond during business hours.
@@ -200,7 +217,7 @@ export default function ContactForm() {
       {errors.privacyConsent && <p className="mt-1 text-xs text-coral">{errors.privacyConsent}</p>}
 
       <Button type="submit" className="mt-6" variant="dark" disabled={submitting}>
-        {submitting ? 'Sending…' : 'Send enquiry'}
+        Send enquiry
       </Button>
 
       {status && (

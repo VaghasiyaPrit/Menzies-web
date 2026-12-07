@@ -64,6 +64,15 @@ export async function createContactEnquiry(req, res) {
           '[enquiry] Set SMTP_USER and SMTP_PASS in httpdocs/.env or Plesk Environment Variables, then restart the app.',
         )
       }
+      if (reason === 'EMAIL_DELIVERY_FAILED' || reason === 'SMTP_NOT_CONFIGURED') {
+        return res.status(201).json({
+          success: true,
+          message: 'Enquiry Submitted Successfully!',
+          id,
+          data: row || null,
+          emailNotificationSent: false,
+        })
+      }
       return res.status(500).json({
         success: false,
         message: 'Enquiry was saved but notification email could not be sent.',

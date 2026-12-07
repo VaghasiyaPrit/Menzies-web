@@ -19,17 +19,137 @@ export function isSmtpConfigured() {
   return Boolean(getSmtpConfig())
 }
 
+function assertOutlookSenderEmail(address) {
+  const normalized = String(address || '').trim().toLowerCase()
+  if (!normalized || normalized.includes('gmail.com')) {
+    return false
+  }
+  return normalized.endsWith('@menzies.vic.edu.au')
+}
+
 function getSmtpConfig() {
   const user = normalizeSmtpEnv(process.env.SMTP_USER)
   const pass = normalizeSmtpEnv(process.env.SMTP_PASS).replace(/\s/g, '')
-  if (!user || !pass) {
+  if (!user || !pass || !assertOutlookSenderEmail(user)) {
     return null
   }
+  const host = (process.env.SMTP_HOST || 'smtp.office365.com').trim().toLowerCase()
+  if (host.includes('gmail.com')) {
+    return null
+  }
+  const port = Number(process.env.SMTP_PORT || 587)
   return {
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: process.env.SMTP_SECURE === 'true',
+    host: process.env.SMTP_HOST || 'smtp.office365.com',
+    port,
+    /** C# SmtpClient: Port 587 + EnableSsl = STARTTLS (not implicit SSL on 465). */
+    secure: port === 465,
     auth: { user, pass },
+  }
+}
+
+function getMailFromAddress() {
+  const smtpUser = normalizeSmtpEnv(process.env.SMTP_USER)
+  const fromName = normalizeSmtpEnv(process.env.SMTP_FROM_NAME) || 'Menzies College'
+  return `"${fromName}" <${smtpUser}>`
+}
+
+function buildGraphSendPayload(mailOptions) {
+  const toList = [mailOptions.to].flat().filter(Boolean)
+  const bccList = mailOptions.bcc ? [mailOptions.bcc].flat().filter(Boolean) : []
+
+  return {
+    message: {
+      subject: mailOptions.subject,
+      body: {
+        contentType: mailOptions.html ? 'HTML' : 'Text',
+        content: mailOptions.html || mailOptions.text || '',
+      },
+      toRecipients: toList.map((address) => ({
+        emailAddress: { address: String(address).trim() },
+      })),
+      ...(bccList.length && {
+        bccRecipients: bccList.map((address) => ({
+          emailAddress: { address: String(address).trim() },
+        })),
+      }),
+      ...(mailOptions.replyTo && {
+        replyTo: [{ emailAddress: { address: String(mailOptions.replyTo).trim() } }],
+      }),
+    },
+    saveToSentItems: false,
+  }
+}
+
+async function sendViaMicrosoftGraphRocp(mailOptions) {
+  const tenantId = normalizeSmtpEnv(process.env.AZURE_TENANT_ID)
+  const clientId = normalizeSmtpEnv(process.env.AZURE_CLIENT_ID)
+  const username = normalizeSmtpEnv(process.env.SMTP_USER)
+  const password = normalizeSmtpEnv(process.env.SMTP_PASS).replace(/\s/g, '')
+  if (!tenantId || !clientId || !username || !password) {
+    throw new Error('GRAPH_ROCP_NOT_CONFIGURED')
+  }
+
+  const tokenRes = await fetch(
+    `https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: clientId,
+        grant_type: 'password',
+        username,
+        password,
+        scope: 'https://graph.microsoft.com/Mail.Send',
+      }),
+    },
+  )
+  const tokenData = await tokenRes.json().catch(() => ({}))
+  if (!tokenRes.ok) {
+    console.error(
+      '[contact-us-mail] Graph ROPC token failed',
+      tokenData.error,
+      tokenData.error_description || '',
+    )
+    throw new Error('GRAPH_ROCP_TOKEN_FAILED')
+  }
+
+  const sendRes = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${tokenData.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(buildGraphSendPayload(mailOptions)),
+  })
+  if (!sendRes.ok) {
+    const detail = await sendRes.text().catch(() => '')
+    console.error('[contact-us-mail] Graph ROPC send failed', sendRes.status, detail.slice(0, 500))
+    throw new Error('EMAIL_DELIVERY_FAILED')
+  }
+}
+
+async function sendViaOffice365DirectSend(mailOptions) {
+  const host =
+    normalizeSmtpEnv(process.env.SMTP_DIRECT_HOST) || 'menzies-vic-edu-au.mail.eo.outlook.com'
+  const port = Number(process.env.SMTP_DIRECT_PORT || 25)
+  const nodemailer = await loadNodemailer()
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: false,
+    tls: { minVersion: 'TLSv1.2' },
+    connectionTimeout: 25_000,
+    greetingTimeout: 25_000,
+  })
+
+  const trySend = (options) => transporter.sendMail(options)
+  try {
+    await trySend(mailOptions)
+  } catch (err) {
+    if (!mailOptions.bcc) {
+      throw err
+    }
+    await trySend({ ...mailOptions, bcc: undefined })
   }
 }
 
@@ -67,8 +187,15 @@ async function getTransporter() {
   if (!transporterPromise || transporterCacheKey !== cacheKey) {
     const nodemailer = await loadNodemailer()
     transporterPromise = nodemailer.createTransport({
-      ...config,
+      host: config.host,
+      port: config.port,
+      secure: config.secure,
       requireTLS: !config.secure,
+      auth: config.auth,
+      authMethod: 'LOGIN',
+      connectionTimeout: Number(process.env.SMTP_TIMEOUT || 30_000),
+      greetingTimeout: Number(process.env.SMTP_TIMEOUT || 30_000),
+      tls: { minVersion: 'TLSv1.2' },
     })
     transporterCacheKey = cacheKey
   }
@@ -303,17 +430,16 @@ function buildContactUsText({ name, email, phone, course, citizenship, msg }) {
 }
 
 export async function sendContactUsNotification(dbRow) {
+  loadBackendEnv({ force: true })
   if (!getSmtpConfig()) {
-    loadBackendEnv({ force: true })
+    throw new Error('SMTP_NOT_CONFIGURED')
   }
 
   const record = normalizeContactRecord(dbRow)
 
   const smtpUser = normalizeSmtpEnv(process.env.SMTP_USER)
   const notifyTo =
-    normalizeSmtpEnv(process.env.CONTACT_US_NOTIFY_TO) ||
-    smtpUser ||
-    'vaghasiyaprit799@gmail.com'
+    normalizeSmtpEnv(process.env.CONTACT_US_NOTIFY_TO) || 'vaghasiyaprit799@gmail.com'
   if (!notifyTo || !smtpUser) {
     throw new Error('SMTP_NOT_CONFIGURED')
   }
@@ -321,7 +447,7 @@ export async function sendContactUsNotification(dbRow) {
   const subject = `Contact Us: ${record.name}`
 
   const mailOptions = {
-    from: `"Menzies College — Website" <${smtpUser}>`,
+    from: getMailFromAddress(),
     to: notifyTo,
     subject,
     text: buildContactUsText(record),
@@ -343,15 +469,39 @@ export async function sendContactUsNotification(dbRow) {
   } catch (err) {
     if (err?.code === 'EAUTH') {
       resetTransporter()
-      try {
-        await sendOnce()
-        return
-      } catch (retryErr) {
-        console.error('[contact-us-mail]', retryErr?.code || 'SEND_FAILED', retryErr?.responseCode)
-        throw new Error('EMAIL_DELIVERY_FAILED')
+      const smtpDetail = err?.response || err?.message || ''
+      console.error('[contact-us-mail] Outlook SMTP auth failed', err?.responseCode, smtpDetail)
+      if (assertOutlookSenderEmail(smtpUser) && process.env.SMTP_DIRECT_SEND_FALLBACK !== 'false') {
+        try {
+          await sendViaOffice365DirectSend(mailOptions)
+          console.log('[contact-us-mail] Sent via Office 365 Direct Send (Outlook, no SMTP password).')
+          return
+        } catch (directErr) {
+          console.error(
+            '[contact-us-mail] Direct Send failed',
+            directErr?.code || 'SEND_FAILED',
+            directErr?.response || directErr?.message,
+          )
+        }
       }
+      if (normalizeSmtpEnv(process.env.AZURE_CLIENT_ID)) {
+        try {
+          await sendViaMicrosoftGraphRocp(mailOptions)
+          console.log('[contact-us-mail] Sent via Microsoft Graph (Outlook ROPC).')
+          return
+        } catch (graphErr) {
+          console.error('[contact-us-mail] Graph ROPC failed', graphErr?.message || graphErr)
+        }
+      }
+      throw new Error('EMAIL_DELIVERY_FAILED')
     }
-    console.error('[contact-us-mail]', err?.code || 'SEND_FAILED', err?.responseCode)
+    const smtpDetail = err?.response || err?.message || ''
+    console.error(
+      '[contact-us-mail] Outlook SMTP error',
+      err?.code || 'SEND_FAILED',
+      err?.responseCode,
+      smtpDetail,
+    )
     throw new Error('EMAIL_DELIVERY_FAILED')
   }
 }

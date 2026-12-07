@@ -31,8 +31,8 @@ export default function BlogsPage() {
 
       <section className="section-pad bg-ivory">
         <div className="container-premium">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative w-full max-w-xl">
+          <div className="flex items-center gap-3 lg:gap-4">
+            <div className="relative w-full max-w-[240px] shrink-0 lg:max-w-[280px]">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate" />
               <input
                 type="search"
@@ -42,11 +42,11 @@ export default function BlogsPage() {
                 className="w-full rounded-full border border-mist bg-white py-3 pl-11 pr-4 outline-none focus:border-royal"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setCategory('all')}
-                className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap ${
                   category === 'all' ? 'bg-navy text-white' : 'bg-white text-navy border border-mist'
                 }`}
               >
@@ -57,7 +57,7 @@ export default function BlogsPage() {
                   key={item}
                   type="button"
                   onClick={() => setCategory(item)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                  className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap ${
                     category === item ? 'bg-navy text-white' : 'bg-white text-navy border border-mist'
                   }`}
                 >

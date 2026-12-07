@@ -4,7 +4,6 @@ export const blogCategories = [
   'Aged Care',
   'Automotive',
   'International Nursing',
-  'Study in Australia',
 ]
 
 export const blogs = [

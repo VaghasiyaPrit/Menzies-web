@@ -1361,15 +1361,19 @@ export default function HomePage() {
               </Button>
             </div>
           </Reveal>
-          <div className="mt-8 grid gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-8 flex flex-wrap gap-5 sm:mt-12 sm:gap-6">
             {blogs.slice(0, 3).map((blog, index) => (
-              <Reveal key={blog.id} delay={index * 0.09}>
+              <Reveal
+                key={blog.id}
+                delay={index * 0.09}
+                className="flex w-full md:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]"
+              >
                 <motion.article
-                  className="group overflow-hidden rounded-[1.5rem] border border-mist bg-white shadow-soft"
+                  className="group flex h-full w-full flex-col overflow-hidden rounded-[1.5rem] border border-mist bg-white shadow-soft"
                   whileHover={reduce ? undefined : { y: -10, scale: 1.015 }}
                   transition={{ duration: 0.45, ease: premiumEase }}
                 >
-                  <Link to={`/blogs/${blog.slug}`}>
+                  <Link to={`/blogs/${blog.slug}`} className="flex h-full w-full flex-col">
                     <div className="overflow-hidden">
                       <motion.img
                         src={blog.image}
@@ -1380,7 +1384,7 @@ export default function HomePage() {
                         transition={{ duration: 0.7 }}
                       />
                     </div>
-                    <div className="p-5 sm:p-6">
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
                       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-royal">
                         {blog.category}
                       </p>
@@ -1388,7 +1392,7 @@ export default function HomePage() {
                         {blog.title}
                       </h3>
                       <p className="mt-3 line-clamp-3 text-sm text-slate">{blog.excerpt}</p>
-                      <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-navy">
+                      <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-navy">
                         Read more{' '}
                         <motion.span
                           className="inline-flex"
