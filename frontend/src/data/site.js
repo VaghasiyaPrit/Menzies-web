@@ -10,8 +10,8 @@ export const site = {
   phone: '1300 244 002',
   phoneIntl: '+61 1300 244 002',
   fax: '+61 3 9328 5879',
-  website: 'https://www.menzies.vic.edu.au',
-  assetsBaseUrl: 'https://website.menzies.vic.edu.au',
+  website: 'https://menzies.vic.edu.au',
+  assetsBaseUrl: 'https://menzies.vic.edu.au',
   /** Relative /files/... links so IIS serves PDFs without Node (avoids 500 when API is down). */
   fileUrlsUseRelative: true,
   /**

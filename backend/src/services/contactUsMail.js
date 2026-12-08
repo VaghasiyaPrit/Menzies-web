@@ -473,7 +473,7 @@ function buildContactUsHtml({ name, email, phone, course, citizenship, msg }) {
           <tr>
             <td align="center" style="background:#101d35;padding:18px 28px 16px;border-bottom:3px solid #c45c4a;text-align:center;">
               <img
-                src="https://website.menzies.vic.edu.au/img/cropped-MENZIES-LOGO-04-1-240x80.png"
+                src="https://menzies.vic.edu.au/img/cropped-MENZIES-LOGO-04-1-240x80.png"
                 alt="Menzies College"
                 width="168"
                 height="56"

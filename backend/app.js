@@ -16,6 +16,7 @@ import termsRoutes from './src/routes/terms.js'
 import formsRoutes from './src/routes/forms.js'
 import educationAgentsRoutes from './src/routes/educationAgents.js'
 import feesRoutes from './src/routes/fees.js'
+import { injectShareMeta, isSocialCrawler, pageUrlFromRequest } from './src/shareMeta.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -26,8 +27,15 @@ const candidateDirs = [
   path.resolve(__dirname, '../frontend/dist'),
 ]
 
+function isFrontendDistDir(dir) {
+  if (!fs.existsSync(path.join(dir, 'index.html'))) return false
+  return fs.existsSync(path.join(dir, 'img', 'thumnail.jpg'))
+}
+
 const frontendDist =
-  candidateDirs.find((dir) => fs.existsSync(path.join(dir, 'index.html'))) || null
+  candidateDirs.find(isFrontendDistDir) ||
+  candidateDirs.find((dir) => fs.existsSync(path.join(dir, 'index.html'))) ||
+  null
 const hasFrontendBuild = Boolean(frontendDist)
 
 const app = express()
@@ -75,11 +83,43 @@ app.use('/api/enquiry', enquiryRoutes)
 app.post('/api/agent-enquiry', createAgentEnquiry)
 
 if (hasFrontendBuild) {
-  app.use(express.static(frontendDist, { index: false }))
+  const spaIndexPath = path.join(frontendDist, 'index.html')
+  let spaIndexTemplate = fs.readFileSync(spaIndexPath, 'utf8')
+
+  try {
+    fs.watch(spaIndexPath, () => {
+      spaIndexTemplate = fs.readFileSync(spaIndexPath, 'utf8')
+    })
+  } catch {
+    // watch optional (some hosts restrict fs.watch)
+  }
+
+  app.use(
+    express.static(frontendDist, {
+      index: false,
+      setHeaders(res, filePath) {
+        if (filePath.endsWith('thumnail.jpg')) {
+          res.setHeader('Cache-Control', 'public, max-age=86400')
+          res.setHeader('Content-Type', 'image/jpeg')
+        }
+      },
+    }),
+  )
 
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next()
-    res.sendFile(path.join(frontendDist, 'index.html'))
+
+    const ua = req.headers['user-agent']
+    if (isSocialCrawler(ua)) {
+      const pageUrl = pageUrlFromRequest(req)
+      res
+        .status(200)
+        .type('html')
+        .send(injectShareMeta(spaIndexTemplate, pageUrl))
+      return
+    }
+
+    res.sendFile(spaIndexPath)
   })
 } else {
   app.get('/', (_req, res) => {
